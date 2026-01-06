@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -11,7 +12,7 @@ class LoginController extends Controller
     /**
      * Handle an authentication attempt.
      */
-    public function authenticate(Request $request): RedirectResponse
+    public function login(Request $request)
     {
         $credentials = $request->validate([
             "email" => ["required", "email"],
@@ -20,14 +21,26 @@ class LoginController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-
-            return redirect()->intended("dashboard");
+            return response()->json(
+                [
+                    "message" => "Login successful",
+                    "user" => auth()->user(),
+                ],
+                200,
+            );
         }
 
-        return back()
-            ->withErrors([
-                "email" => "The provided credentials do not match our records.",
-            ])
-            ->onlyInput("email");
+        return response()->json(
+            [
+                "message" =>
+                    "The provided credentials do not match our records.",
+                "errors" => [
+                    "email" => [
+                        "The provided credentials do not match our records.",
+                    ],
+                ],
+            ],
+            422,
+        );
     }
 }
