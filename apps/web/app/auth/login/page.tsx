@@ -1,13 +1,11 @@
-import LoginForm from "./_components/LoginForm";
+import LoginForm from "./components/LoginForm";
 
 export default function LoginPage() {
     return (
-        <div
-            style={{ maxWidth: "400px", margin: "100px auto", padding: "20px" }}
-        >
-            <h1>Login to SynapseVLE</h1>
-            <hr style={{ margin: "20px 0" }} />
-            <LoginForm />
+        <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
+            <div className="w-full max-w-sm">
+                <LoginForm />
+            </div>
         </div>
     );
 }
