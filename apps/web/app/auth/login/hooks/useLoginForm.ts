@@ -1,49 +1,44 @@
 import { useState } from "react";
-import { FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { login, type LoginCredentials } from "@/lib/auth";
+import type { LoginFormData } from "../lib/Validation";
 
 interface UseLoginFormReturn {
-    loading: boolean;
     error: string | null;
-    handleSubmit: (event: FormEvent<HTMLFormElement>) => void;
+    onSubmit: (data: LoginFormData) => void;
 }
 
 export const useLoginForm = (): UseLoginFormReturn => {
-    const [loading, setLoading] = useState<boolean>(false);
+    const router = useRouter();
     const [error, setError] = useState<string | null>(null);
 
-    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        setLoading(true);
+    const onSubmit = async (data: LoginFormData) => {
         setError(null);
 
-        const formData = new FormData(event.currentTarget);
-        const credentials = Object.fromEntries(formData) as LoginCredentials;
-
-        // TODO: Client-side validation
-
         try {
+            const credentials: LoginCredentials = {
+                email: data.email,
+                password: data.password,
+            };
+
             const response = await login(credentials);
-            const data = await response.json();
+            const responseData = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || "Login failed");
+                throw new Error(responseData.message || "Login failed");
             }
 
             // Redirect to dashboard on successful login
-            window.location.href = "/dashboard";
+            router.push("/dashboard");
         } catch (error) {
             let message = "Something went wrong";
             if (error instanceof Error) message = error.message;
             setError(message);
         }
-
-        setLoading(false);
     };
 
     return {
-        loading,
         error,
-        handleSubmit,
+        onSubmit,
     };
 };
