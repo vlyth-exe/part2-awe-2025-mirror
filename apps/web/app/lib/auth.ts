@@ -1,11 +1,24 @@
+const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+
 export interface LoginCredentials {
     email: string;
     password: string;
     [key: string]: string | undefined;
 }
 
-export const login = async (data: LoginCredentials) => {
-    const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+export interface User {
+    id: string;
+    email: string;
+    name: string;
+    role_id: number;
+}
+
+export interface AuthState {
+    user: User | null;
+    isAuthenticated: boolean;
+}
+
+const getCSRFToken = async () => {
     await fetch(`${API_URL}/sanctum/csrf-cookie`, {
         method: "GET",
         credentials: "include",
@@ -19,8 +32,11 @@ export const login = async (data: LoginCredentials) => {
             return acc;
         }, {});
 
-    const xsrfToken = cookies["XSRF-TOKEN"];
+    return cookies["XSRF-TOKEN"];
+};
 
+export const login = async (data: LoginCredentials) => {
+    const xsrfToken = await getCSRFToken();
     const response = await fetch(`${API_URL}/login`, {
         method: "POST",
         credentials: "include",
@@ -32,4 +48,36 @@ export const login = async (data: LoginCredentials) => {
         body: JSON.stringify(data),
     });
     return response;
+};
+
+export const logout = async () => {
+    const XSRF_TOKEN = await getCSRFToken();
+    const response = await fetch(`${API_URL}/logout`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            "X-XSRF-TOKEN": XSRF_TOKEN,
+        },
+    });
+    return response;
+};
+
+export const checkAuth = async (): Promise<AuthState> => {
+    try {
+        const response = await fetch(`${API_URL}/user`, {
+            method: "GET",
+            credentials: "include",
+        });
+
+        if (!response.ok) {
+            return { user: null, isAuthenticated: false };
+        }
+
+        const user = await response.json();
+        return { user, isAuthenticated: true };
+    } catch {
+        return { user: null, isAuthenticated: false };
+    }
 };
