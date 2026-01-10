@@ -36,14 +36,14 @@ const getCSRFToken = async () => {
 };
 
 export const login = async (data: LoginCredentials) => {
-    const xsrfToken = await getCSRFToken();
+    const XSRF_TOKEN = await getCSRFToken();
     const response = await fetch(`${API_URL}/login`, {
         method: "POST",
         credentials: "include",
         headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
-            "X-XSRF-TOKEN": xsrfToken,
+            "X-XSRF-TOKEN": XSRF_TOKEN,
         },
         body: JSON.stringify(data),
     });
@@ -65,10 +65,16 @@ export const logout = async () => {
 };
 
 export const checkAuth = async (): Promise<AuthState> => {
+    const XSRF_TOKEN = await getCSRFToken();
     try {
         const response = await fetch(`${API_URL}/user`, {
             method: "GET",
             credentials: "include",
+            headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+                "X-XSRF-TOKEN": XSRF_TOKEN,
+            },
         });
 
         if (!response.ok) {
