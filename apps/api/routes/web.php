@@ -10,8 +10,27 @@ use App\Http\Controllers\Api\LogoutController;
 Route::post("/login", [LoginController::class, "login"]);
 Route::post("/logout", [LogoutController::class, "logout"]);
 
-Route::get("/user", function (Request $request) {
-    return $request->user();
-})->middleware("auth:sanctum");
-
-Route::get("/users", [UserController::class, "index"]);
+Route::middleware("auth:sanctum")->group(function () {
+    Route::get("/user", function () {
+        return response()->json([
+            "id" => auth()->user()->id,
+            "email" => auth()->user()->email,
+            "name" => auth()->user()->name,
+            "role" => auth()->user()->userRole->role ?? null,
+            "role_id" => auth()->user()->user_role_id,
+        ]);
+    });
+    // User Management
+    Route::get("/users", [UserController::class, "index"]);
+    Route::get("/user/{user}", [UserController::class, "show"]);
+    Route::put("/user/{user}", [[ModuleController::class, "changeUserRole"]);
+    // Module Management
+    Route::get("/modules", [ModuleController::class, "index"]);
+    Route::post("/modules", [ModuleController::class, "store"]);
+    Route::put("/modules/{module}/toggle", [ModuleController::class, "toggleAvailability"]);
+    Route::post("/modules/{module}/enroll", [ModuleController::class, "enroll"]);
+    Route::get("/modules/{module}/students", [ModuleController::class, "getModuleStudents"]);
+    Route::post("/modules/{module}/students/{studentId}/grade", [ModuleController::class, "gradeStudent"]);
+    Route::post("/modules/{module}/assign-teacher", [ModuleController::class, "assignTeacher"]);
+    Route::delete("/modules/{module}/students/{studentId}", [ModuleController::class, "removeStudent"]);
+});
