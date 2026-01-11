@@ -19,7 +19,9 @@ export default function Dashboard() {
 
     return (
         <div>
-            <h1>Hi {user.name}!</h1>
+            <h1>
+                Hi {user.name} ({user.role})!
+            </h1>
             <p>Welcome to your dashboard!</p>
         </div>
     );

@@ -1,0 +1,177 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Module;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
+class ModuleController extends Controller
+{
+    public function index()
+    {
+        $user = Auth::user();
+
+        if (!$user->useRole) {
+            return response()->json(["message" => "No Role Assigned"], 403);
+        }
+
+        switch ($user->userRole->role) {
+            case "student":
+                $modules = Module::where("active", true)
+                ->with("students")
+                ->get();
+                break;
+            case "teacher":
+                $modules = Module::with(['students', 'teachers'])
+                    ->whereHas('teachers', function($query) use ($user) {
+                        $query->where('user_id', $user->id);
+                    })
+                    ->get();
+                break;
+            case "admin":
+                $modules = Module::with(['students', 'teachers'])->get();
+                break;
+            default:
+                $modules = [];
+        }
+        return response()->json($modules);
+    }
+
+    public function store(Request $request)
+    {
+        $this->authorize("create", Module::class);
+
+        $validated = $request->validate([
+            'module' => 'required|string|max:255',
+            'active' => 'boolean'
+        ]);
+
+        $module = Module::create($validated);
+
+        return response()->json($module, 201);
+    }
+
+    public function toggleAvailability(Module $module)
+    {
+        $this->authorize("update", $module);
+
+        $module->active = !$module->active]);
+        $module->save()
+
+        return response()->json([
+            'message' => 'Module availability toggled successfully',
+            'active' => $module->active
+        ]);
+    }
+
+    public function enroll(Module $module)
+    {
+        if (!Auth::user()->can('enroll', $module)) {
+            return response()->json([
+                'message' => 'You are not authorized to enroll in this module',
+            ], 403);
+        }
+
+        $user = Auth::user();
+
+        $module->students()->attach($user->id, [
+            'role' => 'student',
+            'status' => 'enrolled',
+            'enrolled_date' => now()
+        ]);
+
+        return response()->json([
+            'message' => 'You have successfully enrolled in the module',
+        ]);
+    }
+
+    public function getModuleStudents(Module $module)
+    {
+        $this->authorize("viewStudents", $module);
+
+        $students = $module->students()
+            ->withPivot('status', 'enrolled_date', 'completed_date')
+            ->get();
+
+        return response()->json($students);
+    }
+
+    public function gradeStudent(Request $request, Module $module, $studentId)
+    {
+        $this->authorize("grade", $module);
+
+        $validated = $request->validate([
+            'status' => 'required|in:passed,failed',
+        ]);
+
+        $module->students()->updateExistingPivot($studentId, [
+            'status' => $validated['status'],
+            'completed_date' => now(),
+        ]);
+
+        return response()->json([
+            'message' => 'Student graded successfully',
+        ]);
+    }
+
+    public function assignTeacher(Request $request, Module $module)
+    {
+        $this->authorize("assignTeacher", $module);
+
+        $validated = $request->validate([
+            'teacher_id' => 'required|exists:users,id',
+        ]);
+
+        $teacher = User::find($validated['teacher_id']);
+
+        if (!$teacher->isTeacher()) {
+            return response()->json([
+                'error' => 'The selected user is not a teacher',
+            ], 400);
+        }
+
+        if ($module->teachers()->where('user_id', $teacher->id)->exists()) {
+            return response()->json([
+                'error' => 'The teacher is already assigned to the module',
+            ], 400);
+        }
+
+        $module->teachers()->attach($teacher->id, ['role' => 'teacher']);
+
+        return response()->json([
+            'message' => 'Teacher assigned successfully',
+        ]);
+    }
+
+    public function removeStudent(Module $module, $studentId)
+    {
+        $this->authorize("removeStudent", $module);
+
+        $module->students()->detach($studentId);
+
+        return response()->json([
+            'message' => 'Student removed successfully',
+        ]);
+    }
+
+    public function changeUserRole(Request $request, User $targetUser)
+    {
+        $this->authorize("updateRole", Auth::user(), $targetUser);
+
+        $validated = $request->validate([
+            'role_id' => 'required|exists:user_roles,id',
+        ]);
+
+        $targetUser->user_role_id = $validated['role_id'];
+        $targetUser->save();
+
+        return response()->json([
+            'message' => 'User role changed successfully',
+        ]);
+    }
+
+}
