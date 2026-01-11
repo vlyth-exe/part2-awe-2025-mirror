@@ -72,7 +72,7 @@ class User extends Authenticatable
         return $this->belongsToMany(Module::class, "module_user_pivot")
             ->wherePivot("role", "student")
             ->wherePivot("status", "enrolled")
-            ->withPivot("status", "enrollment_date")
+            ->withPivot("status", "enrolled_date")
             ->withTimestamps();
     }
 
@@ -88,12 +88,12 @@ class User extends Authenticatable
         return $this->belongsToMany(Module::class, "module_user_pivot")
             ->wherePivot("role", "student")
             ->wherePivot("status", ["passed", "failed"])
-            ->withPivot("status", "completion_date")
+            ->withPivot("status", "completed_date")
             ->withTimestamps();
     }
 
     public function canEnrollInMoreModules(): bool
     {
-        return $this->enrolledModules()->count() < 4);
+        return $this->enrolledModules()->count() < 4;
     }
 }

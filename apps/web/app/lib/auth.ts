@@ -10,12 +10,32 @@ export interface User {
     id: string;
     email: string;
     name: string;
-    role_id: number;
+    role: string | null;
+    role_id: number | null;
 }
 
 export interface AuthState {
     user: User | null;
     isAuthenticated: boolean;
+}
+
+export interface Module {
+    id: number;
+    module: string;
+    active: boolean;
+    students?: ModuleStudent[];
+    teachers?: User[];
+}
+
+export interface ModuleStudent {
+    id: number;
+    name: string;
+    email: string;
+    pivot: {
+        status: string;
+        enrolled_date: string | null;
+        completed_date: string | null;
+    };
 }
 
 const getCSRFToken = async () => {
@@ -86,4 +106,121 @@ export const checkAuth = async (): Promise<AuthState> => {
     } catch {
         return { user: null, isAuthenticated: false };
     }
+};
+
+export const getModules = async (): Promise<Module[]> => {
+    const response = await fetch(`${API_URL}/modules`, {
+        method: "GET",
+        credentials: "include",
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch modules");
+    }
+
+    return response.json();
+};
+
+export const createModule = async (moduleData: {
+    module: string;
+    active: boolean;
+}): Promise<Module> => {
+    const XSRF_TOKEN = await getCSRFToken();
+    const response = await fetch(`${API_URL}/modules`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+            "X-XSRF-TOKEN": XSRF_TOKEN,
+        },
+        body: JSON.stringify(moduleData),
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to create module");
+    }
+
+    return response.json();
+};
+
+export const toggleModuleAvailability = async (
+    moduleId: number,
+): Promise<{ active: boolean }> => {
+    const XSRF_TOKEN = await getCSRFToken();
+    const response = await fetch(`${API_URL}/modules/${moduleId}/toggle`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+            "X-XSRF-TOKEN": XSRF_TOKEN,
+        },
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to toggle module availability");
+    }
+
+    return response.json();
+};
+
+export const enrollInModule = async (
+    moduleId: number,
+): Promise<{ message: string }> => {
+    const XSRF_TOKEN = await getCSRFToken();
+    const response = await fetch(`${API_URL}/modules/${moduleId}/enroll`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+            "X-XSRF-TOKEN": XSRF_TOKEN,
+        },
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to enroll in module");
+    }
+
+    return response.json();
+};
+
+export const getModuleStudents = async (
+    moduleId: number,
+): Promise<ModuleStudent[]> => {
+    const response = await fetch(`${API_URL}/modules/${moduleId}/students`, {
+        method: "GET",
+        credentials: "include",
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch module students");
+    }
+
+    return response.json();
+};
+
+export const gradeStudent = async (
+    moduleId: number,
+    studentId: number,
+    status: "passed" | "failed",
+): Promise<{ message: string }> => {
+    const XSRF_TOKEN = await getCSRFToken();
+    const response = await fetch(
+        `${API_URL}/modules/${moduleId}/students/${studentId}/grade`,
+        {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json",
+                "X-XSRF-TOKEN": XSRF_TOKEN,
+            },
+            body: JSON.stringify({ status }),
+        },
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to grade student");
+    }
+
+    return response.json();
 };

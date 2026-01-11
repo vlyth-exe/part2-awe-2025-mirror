@@ -23,14 +23,32 @@ Route::middleware("auth:sanctum")->group(function () {
     // User Management
     Route::get("/users", [UserController::class, "index"]);
     Route::get("/user/{user}", [UserController::class, "show"]);
-    Route::put("/user/{user}", [[ModuleController::class, "changeUserRole"]);
+    Route::put("/user/{user}", [ModuleController::class, "changeUserRole"]);
     // Module Management
     Route::get("/modules", [ModuleController::class, "index"]);
     Route::post("/modules", [ModuleController::class, "store"]);
-    Route::put("/modules/{module}/toggle", [ModuleController::class, "toggleAvailability"]);
-    Route::post("/modules/{module}/enroll", [ModuleController::class, "enroll"]);
-    Route::get("/modules/{module}/students", [ModuleController::class, "getModuleStudents"]);
-    Route::post("/modules/{module}/students/{studentId}/grade", [ModuleController::class, "gradeStudent"]);
-    Route::post("/modules/{module}/assign-teacher", [ModuleController::class, "assignTeacher"]);
-    Route::delete("/modules/{module}/students/{studentId}", [ModuleController::class, "removeStudent"]);
+    Route::put("/modules/{module}/toggle", [
+        ModuleController::class,
+        "toggleAvailability",
+    ]);
+    Route::post("/modules/{module}/enroll", [
+        ModuleController::class,
+        "enroll",
+    ]);
+    Route::get("/modules/{module}/students", [
+        ModuleController::class,
+        "getModuleStudents",
+    ]);
+    Route::post("/modules/{module}/students/{studentId}/grade", [
+        ModuleController::class,
+        "gradeStudent",
+    ]);
+    Route::post("/modules/{module}/assign-teacher", [
+        ModuleController::class,
+        "assignTeacher",
+    ]);
+    Route::delete("/modules/{module}/students/{studentId}", [
+        ModuleController::class,
+        "removeStudent",
+    ]);
 });

@@ -16,7 +16,7 @@ class Module extends Model
     {
         return $this->belongsToMany(User::class, "module_user_pivot")
             ->wherePivot("role", "student")
-            ->withPivot("status", "enrollment_date", "completion_date")
+            ->withPivot("status", "enrolled_date", "completed_date")
             ->withTimestamps();
     }
     public function teachers(): BelongsToMany
