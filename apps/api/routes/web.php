@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\LoginController;
 use App\Http\Controllers\Api\LogoutController;
+use App\Http\Controllers\Api\ModuleController;
 
 Route::post("/login", [LoginController::class, "login"]);
 Route::post("/logout", [LogoutController::class, "logout"]);

@@ -7,7 +7,7 @@ export interface LoginCredentials {
 }
 
 export interface User {
-    id: string;
+    id: number;
     email: string;
     name: string;
     role: string | null;
@@ -148,7 +148,7 @@ export const toggleModuleAvailability = async (
 ): Promise<{ active: boolean }> => {
     const XSRF_TOKEN = await getCSRFToken();
     const response = await fetch(`${API_URL}/modules/${moduleId}/toggle`, {
-        method: "POST",
+        method: "PUT",
         credentials: "include",
         headers: {
             "Content-Type": "application/json",

@@ -69,7 +69,7 @@ class ModulePolicy
      */
     public function viewStudents(User $user, Module $module): bool
     {
-        return $module->teacher()->where("user_id", $user->id)->exists();
+        return $module->teachers()->where("user_id", $user->id)->exists();
     }
 
     /**
@@ -77,7 +77,7 @@ class ModulePolicy
      */
     public function grade(User $user, Module $module): bool
     {
-        return $module->teacher()->where("user_id", $user->id)->exists();
+        return $module->teachers()->where("user_id", $user->id)->exists();
     }
 
     /**
