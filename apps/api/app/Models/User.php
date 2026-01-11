@@ -46,4 +46,54 @@ class User extends Authenticatable
     {
         return $this->belongsTo(UserRole::class);
     }
+
+    public function isAdmin()
+    {
+        return $this->userRole->name === "admin";
+    }
+
+    public function isTeacher()
+    {
+        return $this->userRole->name === "teacher";
+    }
+
+    public function isStudent()
+    {
+        return $this->userRole->name === "student";
+    }
+
+    public function isOldStudent()
+    {
+        return $this->userRole->name === "old_student";
+    }
+
+    public function enrolledModules(): BelongsToMany
+    {
+        return $this->belongsToMany(Module::class, "module_user_pivot")
+            ->wherePivot("role", "student")
+            ->wherePivot("status", "enrolled")
+            ->withPivot("status", "enrollment_date")
+            ->withTimestamps();
+    }
+
+    public function teachingModules(): BelongsToMany
+    {
+        return $this->belongsToMany(Module::class, "module_user_pivot")
+            ->wherePivot("role", "teacher")
+            ->withTimestamps();
+    }
+
+    public function completedModules(): BelongsToMany
+    {
+        return $this->belongsToMany(Module::class, "module_user_pivot")
+            ->wherePivot("role", "student")
+            ->wherePivot("status", ["passed", "failed"])
+            ->withPivot("status", "completion_date")
+            ->withTimestamps();
+    }
+
+    public function canEnrollInMoreModules(): bool
+    {
+        return $this->enrolledModules()->count() < 4);
+    }
 }
