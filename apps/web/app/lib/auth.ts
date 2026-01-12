@@ -224,3 +224,16 @@ export const gradeStudent = async (
 
     return response.json();
 };
+
+export const getAllUsers = async (): Promise<User[]> => {
+    const response = await fetch(`${API_URL}/users`, {
+        method: "GET",
+        credentials: "include",
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch users");
+    }
+
+    return response.json();
+};
