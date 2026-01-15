@@ -235,5 +235,6 @@ export const getAllUsers = async (): Promise<User[]> => {
         throw new Error("Failed to fetch users");
     }
 
-    return response.json();
+    const json = await response.json();
+    return json.data;
 };

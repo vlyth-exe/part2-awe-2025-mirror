@@ -1,10 +1,10 @@
 "use client";
 
 import { useAuth } from "@/hooks/useAuth";
-import AdminDashboard from "./admin/AdminDashboard";
-import TeacherDashboard from "./teacher/TeacherDashboard";
-import StudentDashboard from "./student/StudentDashboard";
-import OldStudentDashboard from "./oldStudent/OldStudentDashboard";
+import AdminDashboard from "../admin/AdminDashboard";
+import TeacherDashboard from "../teacher/TeacherDashboard";
+import StudentDashboard from "../student/StudentDashboard";
+import OldStudentDashboard from "../oldStudent/OldStudentDashboard";
 import DashboardSkeleton from "./ui/DashboardSkeleton";
 
 export default function RoleDashboard() {
