@@ -12,7 +12,7 @@ import {
     SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
-import { Database, Users, BarChart3, Activity } from "lucide-react";
+import { Layers, Users, BarChart3, Activity } from "lucide-react";
 import OverviewPage from "./OverviewPage";
 
 interface AdminDashboardProps {
@@ -32,7 +32,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
         },
         {
             section: "Content Management",
-            items: [{ id: "modules", label: "Modules", icon: Database }],
+            items: [{ id: "modules", label: "Modules", icon: Layers }],
         },
         {
             section: "User Management",
