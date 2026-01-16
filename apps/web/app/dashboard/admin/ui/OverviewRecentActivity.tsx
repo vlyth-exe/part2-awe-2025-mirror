@@ -35,8 +35,6 @@ import { cn } from "@/lib/utils";
 import * as React from "react";
 import { useEffect, useRef, useState, useCallback } from "react";
 
-const DEBUG_MODE = false;
-
 function getActivityConfig(type: ActivityType) {
     const configs: Record<
         ActivityType,
@@ -108,7 +106,10 @@ const ActivityItem = React.memo(
         const avatarConfig = getAvatarConfig();
 
         return (
-            <div style={style} className="w-full px-3 py-2 sm:px-4 sm:py-2">
+            <div
+                style={style}
+                className="w-full px-3 py-2 sm:px-4 sm:py-2 border-b last:border-b-0"
+            >
                 <div className="group flex items-start gap-3 sm:gap-5 rounded-lg p-3 sm:p-5 transition-colors hover:bg-accent/50 dark:hover:bg-slate-900/30">
                     {/* Avatar/Icon */}
                     <div className="flex shrink-0">
@@ -219,20 +220,6 @@ const VirtualList = React.memo(
 
         return (
             <div className="space-y-2">
-                {DEBUG_MODE && (
-                    <div className="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 text-xs p-2 rounded-lg font-mono">
-                        <div>📊 Total items: {items.length}</div>
-                        <div>
-                            👀 Rendering: {viewportStart} - {viewportEnd} (
-                            {visibleCount} items)
-                        </div>
-                        <div>📍 Scroll position: {Math.round(scrollTop)}px</div>
-                        <div>
-                            🎯 Hidden: {items.length - visibleCount} items
-                        </div>
-                    </div>
-                )}
-
                 <div
                     ref={containerRef}
                     className="overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300/50 hover:scrollbar-thumb-slate-300/80 scrollbar-track-transparent"
@@ -268,7 +255,6 @@ const VirtualList = React.memo(
 VirtualList.displayName = "VirtualList";
 
 const ITEM_HEIGHT = 100;
-const CONTAINER_HEIGHT = 520;
 const MOBILE_ITEM_HEIGHT = 80;
 
 const ACTIVITY_TYPE_LABELS: Record<ActivityType, string> = {
@@ -293,8 +279,11 @@ export default function OverviewRecentActivity() {
         clearFilters,
     } = useOverviewRecentActivity();
 
-    // Responsive item height based on screen size
+    // Responsive detection and pagination state
+    // Responsive detection and pagination state
     const [isMobile, setIsMobile] = useState(false);
+    const [mobileItemsToShow, setMobileItemsToShow] = useState(10);
+    const MOBILE_PAGE_SIZE = 10;
 
     useEffect(() => {
         const checkMobile = () => {
@@ -304,6 +293,19 @@ export default function OverviewRecentActivity() {
         window.addEventListener("resize", checkMobile);
         return () => window.removeEventListener("resize", checkMobile);
     }, []);
+    // Handle filter toggle
+    const handleToggleFilterType = useCallback(
+        (type: ActivityType) => {
+            if (selectedActivityTypes.includes(type)) {
+                setSelectedActivityTypes(
+                    selectedActivityTypes.filter((t) => t !== type),
+                );
+            } else {
+                setSelectedActivityTypes([...selectedActivityTypes, type]);
+            }
+        },
+        [selectedActivityTypes, setSelectedActivityTypes],
+    );
 
     if (loading) {
         return (
@@ -429,7 +431,7 @@ export default function OverviewRecentActivity() {
                             )}
                         </div>
 
-                        {/* Filter Controls */}
+                        {/* Filter Controls - Consistent dropdown for all devices */}
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button
@@ -437,7 +439,7 @@ export default function OverviewRecentActivity() {
                                     size="sm"
                                     className={
                                         selectedActivityTypes.length > 0
-                                            ? "bg-primary/10 border-primary/20"
+                                            ? "bg-primary/10 border-primary/20 w-auto justify-between"
                                             : "w-full sm:w-auto justify-between"
                                     }
                                 >
@@ -516,22 +518,90 @@ export default function OverviewRecentActivity() {
                     </div>
                 </CardHeader>
                 <CardContent className="p-0">
-                    <VirtualList
-                        items={filteredActivities}
-                        itemHeight={isMobile ? MOBILE_ITEM_HEIGHT : ITEM_HEIGHT}
-                        containerHeight={CONTAINER_HEIGHT}
-                        renderItem={(activity, index, style) => {
-                            const config = getActivityConfig(activity.type);
-                            return (
-                                <ActivityItem
-                                    key={activity.id}
-                                    activity={activity}
-                                    config={config}
-                                    style={style}
-                                />
-                            );
-                        }}
-                    />
+                    {isMobile ? (
+                        /* Mobile: Load More pagination - shows initial batch */
+                        <div className="divide-y divide-border">
+                            {filteredActivities.length === 0 ? (
+                                <div className="flex flex-col items-center justify-center py-12 gap-3">
+                                    <Clock className="h-10 w-10 text-slate-200" />
+                                    <div className="text-center space-y-1">
+                                        <p className="text-sm font-medium text-slate-600">
+                                            No matching activities
+                                        </p>
+                                        <p className="text-xs text-slate-500">
+                                            Try adjusting your filters
+                                        </p>
+                                    </div>
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="divide-y divide-border">
+                                        {filteredActivities
+                                            .slice(0, mobileItemsToShow)
+                                            .map((activity) => {
+                                                const config =
+                                                    getActivityConfig(
+                                                        activity.type,
+                                                    );
+                                                return (
+                                                    <ActivityItem
+                                                        key={activity.id}
+                                                        activity={activity}
+                                                        config={config}
+                                                        style={{}}
+                                                    />
+                                                );
+                                            })}
+                                    </div>
+                                    {filteredActivities.length >
+                                        mobileItemsToShow && (
+                                        <div className="p-4">
+                                            <Button
+                                                onClick={() =>
+                                                    setMobileItemsToShow(
+                                                        (prev) =>
+                                                            prev +
+                                                            MOBILE_PAGE_SIZE,
+                                                    )
+                                                }
+                                                variant="outline"
+                                                className="w-full"
+                                            >
+                                                Load More Activities
+                                            </Button>
+                                            <p className="text-center text-xs text-slate-500 mt-2">
+                                                Showing{" "}
+                                                {Math.min(
+                                                    mobileItemsToShow,
+                                                    filteredActivities.length,
+                                                )}{" "}
+                                                of {filteredActivities.length}{" "}
+                                                activities
+                                            </p>
+                                        </div>
+                                    )}
+                                </>
+                            )}
+                        </div>
+                    ) : (
+                        /* Desktop: Virtual list with fixed height for performance */
+                        <VirtualList
+                            items={filteredActivities}
+                            itemHeight={ITEM_HEIGHT}
+                            containerHeight={520}
+                            renderItem={(activity, index, style) => {
+                                const config = getActivityConfig(activity.type);
+                                return (
+                                    <ActivityItem
+                                        key={activity.id}
+                                        activity={activity}
+                                        config={config}
+                                        style={style}
+                                    />
+                                );
+                            }}
+                        />
+                    )}
                 </CardContent>
             </Card>
         </div>
