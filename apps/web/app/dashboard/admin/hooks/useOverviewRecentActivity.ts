@@ -1,17 +1,12 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
-import {
-    UserPlus,
-    Layers,
-    BookOpen,
-    CheckCircle,
-    GraduationCap,
-} from "lucide-react";
+
 import {
     getAllUsers,
     getModules,
     User,
     Module,
     ModuleStudent,
+    ModuleTeacher,
 } from "@/lib/auth";
 
 export type ActivityType =
@@ -96,7 +91,7 @@ function generateActivities(users: User[], modules: Module[]): Activity[] {
 
     // 1. User registrations (from users.created_at)
     users.forEach((user) => {
-        const createdAt = safeParseDate((user as any).created_at);
+        const createdAt = safeParseDate(user.created_at);
         activities.push({
             id: `user-${user.id}`,
             type: "UserCreated",
@@ -104,13 +99,13 @@ function generateActivities(users: User[], modules: Module[]): Activity[] {
             userName: user.name,
             userEmail: user.email,
             timestamp: createdAt,
-            metadata: { role: (user as any).role },
+            metadata: { role: user.role ?? undefined },
         });
     });
 
     // 2. Module creations (from modules.created_at)
     modules.forEach((module) => {
-        const createdAt = safeParseDate((module as any).created_at);
+        const createdAt = safeParseDate(module.created_at);
         activities.push({
             id: `module-${module.id}`,
             type: "ModuleCreated",
@@ -168,7 +163,7 @@ function generateActivities(users: User[], modules: Module[]): Activity[] {
     // 5. Teacher assignments (from pivot.created_at)
     modules.forEach((module) => {
         if (module.teachers && module.teachers.length > 0) {
-            module.teachers.forEach((teacher: any) => {
+            module.teachers.forEach((teacher: ModuleTeacher) => {
                 if (teacher.pivot?.created_at) {
                     const assignedDate = safeParseDate(
                         teacher.pivot.created_at,

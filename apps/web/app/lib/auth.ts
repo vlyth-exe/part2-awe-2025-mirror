@@ -12,6 +12,7 @@ export interface User {
     name: string;
     role: string | null;
     role_id: number | null;
+    created_at?: string | Date;
 }
 
 export interface AuthState {
@@ -24,7 +25,8 @@ export interface Module {
     module: string;
     active: boolean;
     students?: ModuleStudent[];
-    teachers?: User[];
+    teachers?: ModuleTeacher[];
+    created_at?: string | Date;
 }
 
 export interface ModuleStudent {
@@ -35,6 +37,12 @@ export interface ModuleStudent {
         status: string;
         enrolled_date: string | null;
         completed_date: string | null;
+    };
+}
+
+export interface ModuleTeacher extends User {
+    pivot: {
+        created_at: string | Date;
     };
 }
 

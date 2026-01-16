@@ -14,6 +14,7 @@ import {
     X,
     Filter,
     ChevronDown,
+    ArrowUp,
 } from "lucide-react";
 import {
     DropdownMenu,
@@ -193,11 +194,11 @@ const VirtualList = React.memo(
         containerHeight,
         renderItem,
     }: {
-        items: any[];
+        items: Activity[];
         itemHeight: number;
         containerHeight: number;
         renderItem: (
-            item: any,
+            item: Activity,
             index: number,
             style: React.CSSProperties,
         ) => React.ReactNode;
@@ -211,8 +212,6 @@ const VirtualList = React.memo(
             viewportStart + Math.ceil(containerHeight / itemHeight) + 1,
             items.length,
         );
-        const offsetY = viewportStart * itemHeight;
-        const visibleCount = viewportEnd - viewportStart;
 
         const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
             setScrollTop(e.currentTarget.scrollTop);
@@ -255,7 +254,6 @@ const VirtualList = React.memo(
 VirtualList.displayName = "VirtualList";
 
 const ITEM_HEIGHT = 100;
-const MOBILE_ITEM_HEIGHT = 80;
 
 const ACTIVITY_TYPE_LABELS: Record<ActivityType, string> = {
     UserCreated: "New Users",
@@ -264,6 +262,174 @@ const ACTIVITY_TYPE_LABELS: Record<ActivityType, string> = {
     StudentCompleted: "Completions",
     TeacherAssigned: "Teacher Assignments",
 };
+
+// Mobile Bottom Sheet Component
+function MobileFilterSheet({
+    isOpen,
+    onClose,
+    selectedTypes,
+    onToggleType,
+    onClear,
+}: {
+    isOpen: boolean;
+    onClose: () => void;
+    selectedTypes: ActivityType[];
+    onToggleType: (type: ActivityType) => void;
+    onClear: () => void;
+}) {
+    const [touchStart, setTouchStart] = useState(0);
+    const [touchCurrent, setTouchCurrent] = useState(0);
+    const [isDragging, setIsDragging] = useState(false);
+    const sheetRef = useRef<HTMLDivElement>(null);
+    // Prevent body scroll when sheet is open (mobile only)
+    useEffect(() => {
+        const isMobile = window.innerWidth < 640;
+        if (!isMobile) return;
+
+        if (isOpen) {
+            document.body.style.overflow = "hidden";
+        } else {
+            document.body.style.overflow = "";
+        }
+
+        return () => {
+            document.body.style.overflow = "";
+        };
+    }, [isOpen]);
+
+    if (!isOpen) return null;
+
+    const handleTouchStart = (e: React.TouchEvent) => {
+        setTouchStart(e.touches[0].clientY);
+        setTouchCurrent(e.touches[0].clientY);
+        setIsDragging(true);
+    };
+
+    const handleTouchMove = (e: React.TouchEvent) => {
+        if (!isDragging) return;
+        e.preventDefault();
+        const currentY = e.touches[0].clientY;
+        setTouchCurrent(currentY);
+
+        // Only allow dragging downward
+        if (currentY < touchStart) {
+            setTouchCurrent(touchStart);
+        }
+    };
+
+    const handleTouchEnd = () => {
+        if (!isDragging) return;
+        setIsDragging(false);
+
+        const dragDistance = touchCurrent - touchStart;
+        const threshold = 150; // Dismiss threshold in pixels
+
+        if (dragDistance > threshold) {
+            onClose();
+        }
+
+        setTouchStart(0);
+        setTouchCurrent(0);
+    };
+
+    const translateY = Math.max(0, touchCurrent - touchStart);
+    const opacity = 1 - Math.min(1, translateY / 300);
+
+    return (
+        <>
+            {/* Backdrop */}
+            <div
+                className="fixed inset-0 bg-black/50 z-50 sm:hidden"
+                onClick={onClose}
+                onTouchMove={(e) => e.preventDefault()}
+                style={{ opacity }}
+            />
+
+            {/* Bottom Sheet */}
+            <div
+                ref={sheetRef}
+                className="fixed bottom-0 left-0 right-0 z-50 sm:hidden bg-white dark:bg-slate-900 rounded-t-2xl shadow-2xl"
+                style={{
+                    transform: `translateY(${translateY}px)`,
+                    transition: isDragging ? "none" : "transform 0.3s ease-out",
+                }}
+            >
+                {/* Handle bar - only this area handles drag gestures */}
+                <div
+                    className="flex justify-center pt-3 pb-2 cursor-grab active:cursor-grabbing"
+                    onTouchStart={handleTouchStart}
+                    onTouchMove={handleTouchMove}
+                    onTouchEnd={handleTouchEnd}
+                >
+                    <div className="w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full" />
+                </div>
+
+                {/* Header */}
+                <div className="flex items-center justify-between px-4 pb-3 border-b">
+                    <h3 className="text-lg font-semibold">Filter Activities</h3>
+                    {selectedTypes.length > 0 && (
+                        <button
+                            onClick={onClear}
+                            className="text-sm text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                        >
+                            Clear
+                        </button>
+                    )}
+                </div>
+
+                {/* Filter Options */}
+                <div className="px-4 py-4 space-y-3 max-h-[60vh] overflow-y-auto">
+                    {Object.entries(ACTIVITY_TYPE_LABELS).map(
+                        ([type, label]) => (
+                            <label
+                                key={type}
+                                className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <div
+                                        className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${
+                                            selectedTypes.includes(
+                                                type as ActivityType,
+                                            )
+                                                ? "bg-primary border-primary"
+                                                : "border-slate-300 dark:border-slate-600"
+                                        }`}
+                                    >
+                                        {selectedTypes.includes(
+                                            type as ActivityType,
+                                        ) && (
+                                            <CheckCircle className="h-3 w-3 text-white" />
+                                        )}
+                                    </div>
+                                    <span className="text-sm font-medium">
+                                        {label}
+                                    </span>
+                                </div>
+                                <input
+                                    type="checkbox"
+                                    checked={selectedTypes.includes(
+                                        type as ActivityType,
+                                    )}
+                                    onChange={() =>
+                                        onToggleType(type as ActivityType)
+                                    }
+                                    className="hidden"
+                                />
+                            </label>
+                        ),
+                    )}
+                </div>
+
+                {/* Footer */}
+                <div className="px-4 pb-4 pt-2">
+                    <Button onClick={onClose} className="w-full" size="lg">
+                        Done
+                    </Button>
+                </div>
+            </div>
+        </>
+    );
+}
 
 export default function OverviewRecentActivity() {
     const {
@@ -282,8 +448,10 @@ export default function OverviewRecentActivity() {
     // Responsive detection and pagination state
     // Responsive detection and pagination state
     const [isMobile, setIsMobile] = useState(false);
+    const [showMobileFilters, setShowMobileFilters] = useState(false);
     const [mobileItemsToShow, setMobileItemsToShow] = useState(10);
     const MOBILE_PAGE_SIZE = 10;
+    const activitiesCardRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         const checkMobile = () => {
@@ -293,6 +461,7 @@ export default function OverviewRecentActivity() {
         window.addEventListener("resize", checkMobile);
         return () => window.removeEventListener("resize", checkMobile);
     }, []);
+
     // Handle filter toggle
     const handleToggleFilterType = useCallback(
         (type: ActivityType) => {
@@ -307,10 +476,24 @@ export default function OverviewRecentActivity() {
         [selectedActivityTypes, setSelectedActivityTypes],
     );
 
+    // Scroll to top of activities card and reset pagination
+    const scrollToTop = useCallback(() => {
+        // Reset pagination to initial state
+        setMobileItemsToShow(MOBILE_PAGE_SIZE);
+
+        // Scroll to the activities card
+        if (activitiesCardRef.current) {
+            activitiesCardRef.current.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+            });
+        }
+    }, []);
+
     if (loading) {
         return (
             <div className="mt-3">
-                <Card className="border-0 shadow-none">
+                <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
                         <CardTitle className="text-lg font-medium">
                             Recent Activity
@@ -344,8 +527,8 @@ export default function OverviewRecentActivity() {
 
     if (error) {
         return (
-            <div className="mt-3">
-                <Card className="border-0 shadow-none">
+            <div className="mt-3" ref={activitiesCardRef}>
+                <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
                         <CardTitle className="text-lg font-medium">
                             Recent Activity
@@ -368,8 +551,8 @@ export default function OverviewRecentActivity() {
 
     if (activities.length === 0) {
         return (
-            <div className="mt-3">
-                <Card className="border-0 shadow-none">
+            <div className="mt-3" ref={activitiesCardRef}>
+                <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
                         <CardTitle className="text-lg font-medium">
                             Recent Activity
@@ -390,14 +573,23 @@ export default function OverviewRecentActivity() {
                             </div>
                         </div>
                     </CardContent>
+
+                    {/* Mobile Bottom Sheet */}
+                    <MobileFilterSheet
+                        isOpen={showMobileFilters}
+                        onClose={() => setShowMobileFilters(false)}
+                        selectedTypes={selectedActivityTypes}
+                        onToggleType={handleToggleFilterType}
+                        onClear={clearFilters}
+                    />
                 </Card>
             </div>
         );
     }
 
     return (
-        <div className="mt-3">
-            <Card className="border-0 shadow-none">
+        <div className="mt-3" ref={activitiesCardRef}>
+            <Card>
                 <CardHeader className="space-y-3 pb-3">
                     <div className="flex flex-row items-center justify-between gap-2">
                         <CardTitle className="text-base sm:text-lg font-medium truncate">
@@ -431,90 +623,133 @@ export default function OverviewRecentActivity() {
                             )}
                         </div>
 
-                        {/* Filter Controls - Consistent dropdown for all devices */}
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
+                        {/* Filter Controls - Bottom sheet on mobile, dropdown on desktop */}
+                        {isMobile ? (
+                            // Mobile: Button that opens bottom sheet
+                            <Button
+                                variant="outline"
+                                size="default"
+                                onClick={() => setShowMobileFilters(true)}
+                                className={
+                                    selectedActivityTypes.length > 0
+                                        ? "bg-primary/10 border-primary/20"
+                                        : ""
+                                }
+                            >
+                                <Filter className="h-4 w-4 mr-2 shrink-0" />
+                                <span className="truncate">Filter</span>
+                                <Badge
+                                    variant={
+                                        selectedActivityTypes.length > 0
+                                            ? "default"
+                                            : "secondary"
+                                    }
                                     className={
                                         selectedActivityTypes.length > 0
-                                            ? "bg-primary/10 border-primary/20 w-auto justify-between"
-                                            : "w-full sm:w-auto justify-between"
+                                            ? "ml-2 h-5 px-1.5 text-xs shrink-0"
+                                            : "ml-2 h-5 px-1.5 text-xs opacity-50 shrink-0"
                                     }
                                 >
-                                    <div className="flex items-center">
-                                        <Filter className="h-4 w-4 mr-2 shrink-0" />
-                                        <span className="truncate">Filter</span>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <Badge
-                                            variant={
-                                                selectedActivityTypes.length > 0
-                                                    ? "default"
-                                                    : "secondary"
-                                            }
-                                            className={
-                                                selectedActivityTypes.length > 0
-                                                    ? "h-5 px-1.5 text-xs shrink-0"
-                                                    : "h-5 px-1.5 text-xs opacity-50 shrink-0"
-                                            }
-                                        >
-                                            {selectedActivityTypes.length}
-                                        </Badge>
-                                        <ChevronDown className="h-4 w-4 shrink-0" />
-                                    </div>
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start" className="w-56">
-                                <DropdownMenuLabel>
-                                    Activity Types
-                                </DropdownMenuLabel>
-                                <DropdownMenuSeparator />
-                                {Object.entries(ACTIVITY_TYPE_LABELS).map(
-                                    ([type, label]) => (
-                                        <DropdownMenuCheckboxItem
-                                            key={type}
-                                            checked={selectedActivityTypes.includes(
-                                                type as ActivityType,
-                                            )}
-                                            onSelect={(e) => e.preventDefault()}
-                                            onCheckedChange={(checked) => {
-                                                if (checked) {
-                                                    setSelectedActivityTypes([
-                                                        ...selectedActivityTypes,
-                                                        type as ActivityType,
-                                                    ]);
-                                                } else {
-                                                    setSelectedActivityTypes(
-                                                        selectedActivityTypes.filter(
-                                                            (t) =>
-                                                                t !==
-                                                                (type as ActivityType),
-                                                        ),
-                                                    );
+                                    {selectedActivityTypes.length}
+                                </Badge>
+                            </Button>
+                        ) : (
+                            // Desktop: Dropdown menu
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className={
+                                            selectedActivityTypes.length > 0
+                                                ? "bg-primary/10 border-primary/20 w-auto justify-between"
+                                                : "w-full sm:w-auto justify-between"
+                                        }
+                                    >
+                                        <div className="flex items-center">
+                                            <Filter className="h-4 w-4 mr-2 shrink-0" />
+                                            <span className="truncate">
+                                                Filter
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <Badge
+                                                variant={
+                                                    selectedActivityTypes.length >
+                                                    0
+                                                        ? "default"
+                                                        : "secondary"
                                                 }
-                                            }}
-                                        >
-                                            {label}
-                                        </DropdownMenuCheckboxItem>
-                                    ),
-                                )}
-                                {(searchQuery ||
-                                    selectedActivityTypes.length > 0) && (
-                                    <>
-                                        <DropdownMenuSeparator />
-                                        <DropdownMenuItem
-                                            onClick={clearFilters}
-                                            className="text-slate-600"
-                                        >
-                                            <X className="h-4 w-4 mr-2" />
-                                            Clear all filters
-                                        </DropdownMenuItem>
-                                    </>
-                                )}
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                                                className={
+                                                    selectedActivityTypes.length >
+                                                    0
+                                                        ? "h-5 px-1.5 text-xs shrink-0"
+                                                        : "h-5 px-1.5 text-xs opacity-50 shrink-0"
+                                                }
+                                            >
+                                                {selectedActivityTypes.length}
+                                            </Badge>
+                                            <ChevronDown className="h-4 w-4 shrink-0" />
+                                        </div>
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent
+                                    align="start"
+                                    className="w-56"
+                                >
+                                    <DropdownMenuLabel>
+                                        Activity Types
+                                    </DropdownMenuLabel>
+                                    <DropdownMenuSeparator />
+                                    {Object.entries(ACTIVITY_TYPE_LABELS).map(
+                                        ([type, label]) => (
+                                            <DropdownMenuCheckboxItem
+                                                key={type}
+                                                checked={selectedActivityTypes.includes(
+                                                    type as ActivityType,
+                                                )}
+                                                onSelect={(e) =>
+                                                    e.preventDefault()
+                                                }
+                                                onCheckedChange={(checked) => {
+                                                    if (checked) {
+                                                        setSelectedActivityTypes(
+                                                            [
+                                                                ...selectedActivityTypes,
+                                                                type as ActivityType,
+                                                            ],
+                                                        );
+                                                    } else {
+                                                        setSelectedActivityTypes(
+                                                            selectedActivityTypes.filter(
+                                                                (t) =>
+                                                                    t !==
+                                                                    (type as ActivityType),
+                                                            ),
+                                                        );
+                                                    }
+                                                }}
+                                            >
+                                                {label}
+                                            </DropdownMenuCheckboxItem>
+                                        ),
+                                    )}
+                                    {(searchQuery ||
+                                        selectedActivityTypes.length > 0) && (
+                                        <>
+                                            <DropdownMenuSeparator />
+                                            <DropdownMenuItem
+                                                onClick={clearFilters}
+                                                className="text-slate-600"
+                                            >
+                                                <X className="h-4 w-4 mr-2" />
+                                                Clear all filters
+                                            </DropdownMenuItem>
+                                        </>
+                                    )}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        )}
                     </div>
                 </CardHeader>
                 <CardContent className="p-0">
@@ -553,9 +788,9 @@ export default function OverviewRecentActivity() {
                                                 );
                                             })}
                                     </div>
-                                    {filteredActivities.length >
-                                        mobileItemsToShow && (
-                                        <div className="p-4">
+                                    <div className="p-4 flex flex-col gap-2">
+                                        {filteredActivities.length >
+                                            mobileItemsToShow && (
                                             <Button
                                                 onClick={() =>
                                                     setMobileItemsToShow(
@@ -569,7 +804,21 @@ export default function OverviewRecentActivity() {
                                             >
                                                 Load More Activities
                                             </Button>
-                                            <p className="text-center text-xs text-slate-500 mt-2">
+                                        )}
+                                        {mobileItemsToShow >
+                                            MOBILE_PAGE_SIZE && (
+                                            <Button
+                                                onClick={scrollToTop}
+                                                variant="ghost"
+                                                size="sm"
+                                                className="w-full text-slate-600 hover:text-slate-900"
+                                            >
+                                                <ArrowUp className="h-4 w-4 mr-2" />
+                                                Back to Top
+                                            </Button>
+                                        )}
+                                        {filteredActivities.length > 0 && (
+                                            <p className="text-center text-xs text-slate-500">
                                                 Showing{" "}
                                                 {Math.min(
                                                     mobileItemsToShow,
@@ -578,8 +827,8 @@ export default function OverviewRecentActivity() {
                                                 of {filteredActivities.length}{" "}
                                                 activities
                                             </p>
-                                        </div>
-                                    )}
+                                        )}
+                                    </div>
                                 </>
                             )}
                         </div>
@@ -604,6 +853,14 @@ export default function OverviewRecentActivity() {
                     )}
                 </CardContent>
             </Card>
+            {/* Mobile Bottom Sheet */}
+            <MobileFilterSheet
+                isOpen={showMobileFilters}
+                onClose={() => setShowMobileFilters(false)}
+                selectedTypes={selectedActivityTypes}
+                onToggleType={handleToggleFilterType}
+                onClear={clearFilters}
+            />
         </div>
     );
 }
