@@ -40,6 +40,12 @@ interface UseOverviewRecentActivityReturn {
     loading: boolean;
     error: string | null;
     totalCount: number;
+    filteredActivities: Activity[];
+    searchQuery: string;
+    setSearchQuery: (query: string) => void;
+    selectedActivityTypes: ActivityType[];
+    setSelectedActivityTypes: (types: ActivityType[]) => void;
+    clearFilters: () => void;
 }
 
 const DAYS_TO_SHOW = 30; // Only show activities from last 30 days
@@ -193,6 +199,10 @@ export const useOverviewRecentActivity =
         const [activities, setActivities] = useState<Activity[]>([]);
         const [loading, setLoading] = useState(true);
         const [error, setError] = useState<string | null>(null);
+        const [searchQuery, setSearchQuery] = useState<string>("");
+        const [selectedActivityTypes, setSelectedActivityTypes] = useState<
+            ActivityType[]
+        >([]);
 
         useEffect(() => {
             (async () => {
@@ -227,5 +237,47 @@ export const useOverviewRecentActivity =
             })();
         }, []);
 
-        return { activities, loading, error, totalCount: activities.length };
+        // Filter activities based on search query and selected types
+        const filteredActivities = useMemo(() => {
+            let result = activities;
+
+            // Filter by activity type
+            if (selectedActivityTypes.length > 0) {
+                result = result.filter((activity) =>
+                    selectedActivityTypes.includes(activity.type),
+                );
+            }
+
+            // Filter by search query (searches in userName, userEmail, moduleName)
+            if (searchQuery.trim()) {
+                const query = searchQuery.toLowerCase().trim();
+                result = result.filter(
+                    (activity) =>
+                        activity.userName?.toLowerCase().includes(query) ||
+                        activity.userEmail?.toLowerCase().includes(query) ||
+                        activity.moduleName?.toLowerCase().includes(query),
+                );
+            }
+
+            return result;
+        }, [activities, searchQuery, selectedActivityTypes]);
+
+        // Clear all filters
+        const clearFilters = useCallback(() => {
+            setSearchQuery("");
+            setSelectedActivityTypes([]);
+        }, []);
+
+        return {
+            activities,
+            loading,
+            error,
+            totalCount: activities.length,
+            filteredActivities,
+            searchQuery,
+            setSearchQuery,
+            selectedActivityTypes,
+            setSelectedActivityTypes,
+            clearFilters,
+        };
     };
