@@ -15,7 +15,7 @@ export default function OverviewStatsCards() {
                 const Icon = card.icon;
 
                 return (
-                    <Card key={index} className="m-3 relative overflow-hidden">
+                    <Card key={index} className="relative overflow-hidden">
                         <CardHeader className="pb-2">
                             <CardDescription>
                                 {card.description}

@@ -19,6 +19,8 @@ class UserResource extends JsonResource
             "name" => $this->name,
             "email" => $this->email,
             "role" => $this->userRole->role ?? null,
+            "created_at" => $this->created_at?->toISOString(),
+            "updated_at" => $this->updated_at?->toISOString(),
         ];
     }
 }
