@@ -5,7 +5,7 @@ import { User } from "@/lib/auth";
 import {
     DashboardSidebar,
     SidebarGroup,
-} from "../components/ui/DashboardSidebar";
+} from "../../../components/ui/DashboardSidebar";
 import {
     SidebarInset,
     SidebarProvider,
@@ -22,40 +22,43 @@ interface AdminDashboardProps {
 export default function AdminDashboard({ user }: AdminDashboardProps) {
     const [currentSection, setCurrentSection] = useState("overview");
 
-    const sidebarGroups: SidebarGroup[] = [
+    const adminSidebarGroups: SidebarGroup[] = [
         {
-            section: "System Overview",
+            section: "Overview",
             items: [
-                { id: "overview", label: "Dashboard", icon: Activity },
-                { id: "analytics", label: "Analytics", icon: BarChart3 },
+                {
+                    id: "overview",
+                    label: "Dashboard",
+                    icon: Activity,
+                },
             ],
         },
         {
-            section: "Content Management",
-            items: [{ id: "modules", label: "Modules", icon: Layers }],
+            section: "Management",
+            items: [
+                {
+                    id: "modules",
+                    label: "Modules",
+                    icon: Layers,
+                },
+                {
+                    id: "users",
+                    label: "Users",
+                    icon: Users,
+                },
+            ],
         },
         {
-            section: "User Management",
-            items: [{ id: "users", label: "All Users", icon: Users }],
+            section: "Analytics",
+            items: [
+                {
+                    id: "stats",
+                    label: "Statistics",
+                    icon: BarChart3,
+                },
+            ],
         },
     ];
-
-    const renderContent = () => {
-        switch (currentSection) {
-            case "overview":
-                return <OverviewPage />;
-
-            case "modules":
-                return "Modules Page";
-
-            case "users":
-                return "Users Page";
-
-            case "analytics":
-                return "Analytics Page";
-            default:
-        }
-    };
 
     return (
         <SidebarProvider>
@@ -64,8 +67,10 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
                 currentSection={currentSection}
                 onSectionChange={setCurrentSection}
                 title="Admin Console"
-                groups={sidebarGroups}
-                userBadge={{ text: "Admin" }}
+                groups={adminSidebarGroups}
+                userBadge={{
+                    text: "Admin",
+                }}
             />
             <SidebarInset>
                 <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
@@ -77,7 +82,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
                     </h2>
                 </header>
                 <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-                    {renderContent()}
+                    {currentSection === "overview" && <OverviewPage />}
                 </div>
             </SidebarInset>
         </SidebarProvider>

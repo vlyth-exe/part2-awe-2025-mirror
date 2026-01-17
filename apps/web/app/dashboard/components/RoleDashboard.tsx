@@ -1,10 +1,10 @@
 "use client";
 
 import { useAuth } from "@/hooks/useAuth";
-import AdminDashboard from "../admin/AdminDashboard";
-import TeacherDashboard from "../teacher/TeacherDashboard";
-import StudentDashboard from "../student/StudentDashboard";
-import OldStudentDashboard from "../oldStudent/OldStudentDashboard";
+import { AdminDashboard } from "../roles/admin";
+import { TeacherDashboard } from "../roles/teacher";
+import { StudentDashboard } from "../roles/student";
+import OldStudentDashboard from "../roles/oldStudent";
 import DashboardSkeleton from "./ui/DashboardSkeleton";
 
 export default function RoleDashboard() {
@@ -42,6 +42,7 @@ export default function RoleDashboard() {
         );
     }
 
+    // Route to appropriate dashboard based on role
     switch (user.role) {
         case "admin":
             return <AdminDashboard user={user} />;

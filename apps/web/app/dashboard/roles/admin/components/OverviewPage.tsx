@@ -1,5 +1,5 @@
-import OverviewStatsCards from "./ui/OverviewStatsCards";
-import OverviewRecentActivity from "./ui/OverviewRecentActivity";
+import OverviewStatsCards from "./OverviewStatsCards";
+import OverviewRecentActivity from "@/dashboard/features/recent-activity";
 
 export default function OverviewPage() {
     return (
