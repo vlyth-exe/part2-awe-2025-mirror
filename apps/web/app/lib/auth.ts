@@ -249,6 +249,22 @@ export const gradeStudent = async (
     return response.json();
 };
 
+export const deleteUser = async (userId: number): Promise<void> => {
+    const XSRF_TOKEN = await getCSRFToken();
+    const response = await fetch(`${API_URL}/users/${userId}`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+            "X-XSRF-TOKEN": XSRF_TOKEN,
+        },
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to delete user");
+    }
+};
+
 export const getAllUsers = async (): Promise<User[]> => {
     const response = await fetch(`${API_URL}/users`, {
         method: "GET",

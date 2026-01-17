@@ -15,6 +15,7 @@ import { Separator } from "@/components/ui/separator";
 import { Layers, Users, BarChart3, Activity } from "lucide-react";
 import OverviewPage from "./OverviewPage";
 import ModulesPage from "./ModulesPage";
+import UsersPage from "./UsersPage";
 
 interface AdminDashboardProps {
     user: User;
@@ -85,6 +86,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
                 <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
                     {currentSection === "overview" && <OverviewPage />}
                     {currentSection === "modules" && <ModulesPage />}
+                    {currentSection === "users" && <UsersPage />}
                 </div>
             </SidebarInset>
         </SidebarProvider>
