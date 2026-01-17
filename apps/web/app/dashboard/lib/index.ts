@@ -4,7 +4,4 @@
  */
 
 // Validation schemas
-export * from './validation';
-
-// Keep direct exports from Validation.ts for backward compatibility during migration
-export * from './Validation';
+export * from "./validation";
