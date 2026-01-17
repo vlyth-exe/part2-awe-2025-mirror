@@ -28,6 +28,7 @@ Route::middleware("auth:sanctum")->group(function () {
     // Module Management
     Route::get("/modules", [ModuleController::class, "index"]);
     Route::post("/modules", [ModuleController::class, "store"]);
+    Route::delete("/modules/{module}", [ModuleController::class, "destroy"]);
     Route::put("/modules/{module}/toggle", [
         ModuleController::class,
         "toggleAvailability",

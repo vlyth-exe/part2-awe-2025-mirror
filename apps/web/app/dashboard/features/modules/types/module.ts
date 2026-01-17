@@ -14,6 +14,10 @@ export interface ModuleCardProps {
     onToggleAvailability: (id: number) => void;
     /** Whether this module is currently being toggled */
     isToggling: boolean;
+    /** Callback when delete is clicked */
+    onDelete?: (id: number) => void;
+    /** Whether this module is currently being deleted */
+    isDeleting?: boolean;
 }
 
 /**

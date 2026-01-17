@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { toggleModuleAvailability } from "@/lib/auth";
+import { toggleModuleAvailability, deleteModule } from "@/lib/auth";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -34,6 +34,9 @@ export default function ModulesPage() {
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [togglingModuleId, setTogglingModuleId] = useState<number | null>(
+        null,
+    );
+    const [deletingModuleId, setDeletingModuleId] = useState<number | null>(
         null,
     );
     const [showMobileFilters, setShowMobileFilters] = useState(false);
@@ -73,6 +76,22 @@ export default function ModulesPage() {
             );
         } finally {
             setTogglingModuleId(null);
+        }
+    };
+
+    const handleDeleteModule = async (moduleId: number) => {
+        setDeletingModuleId(moduleId);
+        try {
+            await deleteModule(moduleId);
+            await refetch();
+            setSuccessMessage("Module deleted successfully!");
+            setTimeout(() => setSuccessMessage(null), 3000);
+        } catch (err) {
+            setError(
+                err instanceof Error ? err.message : "Failed to delete module",
+            );
+        } finally {
+            setDeletingModuleId(null);
         }
     };
 
@@ -228,6 +247,8 @@ export default function ModulesPage() {
                                 module={module}
                                 onToggleAvailability={handleToggleAvailability}
                                 isToggling={togglingModuleId === module.id}
+                                onDelete={handleDeleteModule}
+                                isDeleting={deletingModuleId === module.id}
                             />
                         ))}
                     </div>

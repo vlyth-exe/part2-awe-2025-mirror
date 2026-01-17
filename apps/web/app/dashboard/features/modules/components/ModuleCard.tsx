@@ -9,7 +9,26 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, GraduationCap, Loader2, Power, PowerOff } from "lucide-react";
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import {
+    Users,
+    GraduationCap,
+    Loader2,
+    Power,
+    PowerOff,
+    Trash2,
+    AlertTriangle,
+} from "lucide-react";
 import type { ModuleCardProps } from "../types/module";
 
 /**
@@ -20,6 +39,8 @@ export default function ModuleCard({
     module,
     onToggleAvailability,
     isToggling,
+    onDelete,
+    isDeleting,
 }: ModuleCardProps) {
     return (
         <Card>
@@ -60,30 +81,93 @@ export default function ModuleCard({
                     </div>
                 </div>
 
-                <Button
-                    variant={module.active ? "outline" : "default"}
-                    size="sm"
-                    className="w-full"
-                    onClick={() => onToggleAvailability(module.id)}
-                    disabled={isToggling}
-                >
-                    {isToggling ? (
-                        <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Updating...
-                        </>
-                    ) : module.active ? (
-                        <>
-                            <PowerOff className="mr-2 h-4 w-4" />
-                            Make Unavailable
-                        </>
-                    ) : (
-                        <>
-                            <Power className="mr-2 h-4 w-4" />
-                            Make Available
-                        </>
-                    )}
-                </Button>
+                <div className="flex gap-2">
+                    <Button
+                        variant={module.active ? "outline" : "default"}
+                        size="sm"
+                        className="flex-1"
+                        onClick={() => onToggleAvailability(module.id)}
+                        disabled={isToggling}
+                    >
+                        {isToggling ? (
+                            <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Updating...
+                            </>
+                        ) : module.active ? (
+                            <>
+                                <PowerOff className="mr-2 h-4 w-4" />
+                                Make Unavailable
+                            </>
+                        ) : (
+                            <>
+                                <Power className="mr-2 h-4 w-4" />
+                                Make Available
+                            </>
+                        )}
+                    </Button>
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="px-3 text-slate-500 hover:text-destructive hover:bg-destructive/10"
+                                disabled={isDeleting}
+                                aria-label="Delete module"
+                            >
+                                {isDeleting ? (
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                    <Trash2 className="h-4 w-4" />
+                                )}
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <div className="flex flex-col sm:flex-row gap-3 sm:gap-3">
+                                    <div className="flex justify-center sm:block">
+                                        <div className="shrink-0 w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center">
+                                            <AlertTriangle className="h-6 w-6 text-destructive" />
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-col gap-2 text-center sm:text-left">
+                                        <AlertDialogTitle className="text-xl">
+                                            Delete Module
+                                        </AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            Are you sure you want to delete{" "}
+                                            <span className="font-semibold text-foreground">
+                                                {module.module}
+                                            </span>
+                                            ? This action cannot be undone and
+                                            will permanently remove this module
+                                            and all its associated data.
+                                        </AlertDialogDescription>
+                                    </div>
+                                </div>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction
+                                    onClick={() =>
+                                        onDelete && onDelete(module.id)
+                                    }
+                                    disabled={isDeleting}
+                                    className="bg-destructive hover:bg-destructive/90"
+                                >
+                                    {isDeleting ? (
+                                        <>
+                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                            Deleting...
+                                        </>
+                                    ) : (
+                                        "Delete Module"
+                                    )}
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                </div>
             </CardContent>
         </Card>
     );

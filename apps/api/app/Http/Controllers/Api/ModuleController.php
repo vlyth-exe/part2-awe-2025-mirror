@@ -55,6 +55,21 @@ class ModuleController extends Controller
         return response()->json($module, 201);
     }
 
+    public function destroy(Module $module)
+    {
+        Gate::authorize("delete", $module);
+
+        // Detach all students and teachers before deleting
+        $module->students()->detach();
+        $module->teachers()->detach();
+
+        $module->delete();
+
+        return response()->json([
+            "message" => "Module deleted successfully",
+        ]);
+    }
+
     public function toggleAvailability(Module $module)
     {
         Gate::authorize("update", $module);

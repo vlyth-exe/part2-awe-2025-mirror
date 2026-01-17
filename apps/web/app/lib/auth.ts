@@ -171,6 +171,22 @@ export const toggleModuleAvailability = async (
     return response.json();
 };
 
+export const deleteModule = async (moduleId: number): Promise<void> => {
+    const XSRF_TOKEN = await getCSRFToken();
+    const response = await fetch(`${API_URL}/modules/${moduleId}`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+            "X-XSRF-TOKEN": XSRF_TOKEN,
+        },
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to delete module");
+    }
+};
+
 export const enrollInModule = async (
     moduleId: number,
 ): Promise<{ message: string }> => {
