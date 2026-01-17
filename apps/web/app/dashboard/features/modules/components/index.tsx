@@ -1,6 +1,8 @@
 export { MobileCreateSheet } from "./MobileCreateSheet";
 import DesktopCreateSheet from "./DesktopCreateSheet";
 import ModuleCard from "./ModuleCard";
-import ModulesPage from "./ModulesPage";
+export { ModuleSearch } from "./ModuleSearch";
+export { ModuleFilters } from "./ModuleFilters";
+export { ModuleMobileFilterSheet } from "./ModuleMobileFilterSheet";
 
-export { DesktopCreateSheet, ModuleCard, ModulesPage };
+export { DesktopCreateSheet, ModuleCard };

@@ -14,7 +14,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Layers, Users, BarChart3, Activity } from "lucide-react";
 import OverviewPage from "./OverviewPage";
-import ModulesPage from "@/dashboard/features/modules";
+import ModulesPage from "./ModulesPage";
 
 interface AdminDashboardProps {
     user: User;

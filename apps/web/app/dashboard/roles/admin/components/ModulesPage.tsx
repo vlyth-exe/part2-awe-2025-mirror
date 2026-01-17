@@ -1,0 +1,248 @@
+"use client";
+
+import { useState } from "react";
+import { toggleModuleAvailability } from "@/lib/auth";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+    CheckCircle,
+    AlertCircle,
+    Loader2,
+    Layers,
+    Plus,
+    Filter,
+} from "lucide-react";
+import { useModules } from "../../../features/modules/hooks/useModules";
+import { useModuleFilters } from "../../../features/modules/hooks/useModuleFilters";
+import ModuleCard from "../../../features/modules/components/ModuleCard";
+import { MobileCreateSheet } from "../../../features/modules/components/MobileCreateSheet";
+import DesktopCreateSheet from "../../../features/modules/components/DesktopCreateSheet";
+import { ModuleSearch } from "../../../features/modules/components/ModuleSearch";
+import { ModuleFilters } from "../../../features/modules/components/ModuleFilters";
+import { ModuleMobileFilterSheet } from "../../../features/modules/components/ModuleMobileFilterSheet";
+
+/**
+ * Modules Page Component
+ * Main page component for modules management
+ * Handles overall state, module fetching, filtering, and responsive sheet display
+ */
+export default function ModulesPage() {
+    const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
+    const [isDesktopSheetOpen, setIsDesktopSheetOpen] = useState(false);
+    const [successMessage, setSuccessMessage] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const [togglingModuleId, setTogglingModuleId] = useState<number | null>(
+        null,
+    );
+    const [showMobileFilters, setShowMobileFilters] = useState(false);
+
+    const { modules, loading, error: modulesError, refetch } = useModules();
+
+    const {
+        searchQuery,
+        setSearchQuery,
+        selectedStatuses,
+        selectedEnrollmentLevels,
+        filteredModules,
+        hasActiveFilters,
+        handleToggleStatus,
+        handleToggleEnrollmentLevel,
+        clearFilters,
+    } = useModuleFilters(modules);
+
+    const handleModuleCreated = async () => {
+        await refetch();
+        setSuccessMessage("Module created successfully!");
+        setTimeout(() => setSuccessMessage(null), 3000);
+    };
+
+    const handleToggleAvailability = async (moduleId: number) => {
+        setTogglingModuleId(moduleId);
+        try {
+            await toggleModuleAvailability(moduleId);
+            await refetch();
+            setSuccessMessage("Module availability updated successfully!");
+            setTimeout(() => setSuccessMessage(null), 3000);
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "Failed to toggle module availability",
+            );
+        } finally {
+            setTogglingModuleId(null);
+        }
+    };
+
+    const totalFilters =
+        selectedStatuses.length + selectedEnrollmentLevels.length;
+
+    return (
+        <div>
+            <div className="m-3 space-y-6">
+                {/* Success Alert */}
+                {successMessage && (
+                    <Alert className="mb-4" variant="default">
+                        <CheckCircle className="h-4 w-4" />
+                        <AlertDescription>{successMessage}</AlertDescription>
+                    </Alert>
+                )}
+
+                {/* Error Alert */}
+                {error && (
+                    <Alert className="mb-4" variant="destructive">
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                )}
+
+                {/* Error from fetch */}
+                {modulesError && (
+                    <Alert className="mb-4" variant="destructive">
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertDescription>{modulesError}</AlertDescription>
+                    </Alert>
+                )}
+
+                {/* Header with Search, Filters, and Create Button */}
+                <div className="space-y-4">
+                    {/* Title and Module Count */}
+                    <div className="flex flex-row items-center justify-between gap-2">
+                        <h2 className="text-2xl font-semibold">Modules</h2>
+                        <div className="flex items-center gap-2 shrink-0">
+                            <span className="text-xs text-slate-500 whitespace-nowrap">
+                                {filteredModules.length} of {modules.length}
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Search and Filters - stacked on mobile, row on desktop */}
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        {/* Search Bar */}
+                        <ModuleSearch
+                            value={searchQuery}
+                            onChange={setSearchQuery}
+                            onClear={() => setSearchQuery("")}
+                        />
+
+                        {/* Filter Controls - Bottom sheet on mobile, dropdown on desktop */}
+                        <div className="hidden sm:block">
+                            <ModuleFilters
+                                selectedStatuses={selectedStatuses}
+                                selectedEnrollmentLevels={
+                                    selectedEnrollmentLevels
+                                }
+                                onToggleStatus={handleToggleStatus}
+                                onToggleEnrollmentLevel={
+                                    handleToggleEnrollmentLevel
+                                }
+                                onClear={clearFilters}
+                                hasActiveFilters={hasActiveFilters}
+                            />
+                        </div>
+
+                        {/* Mobile Filter Button */}
+                        <Button
+                            variant="outline"
+                            size="default"
+                            onClick={() => setShowMobileFilters(true)}
+                            className={`sm:hidden ${
+                                totalFilters > 0
+                                    ? "bg-primary/10 border-primary/20"
+                                    : ""
+                            }`}
+                        >
+                            <Filter className="h-4 w-4 mr-2 shrink-0" />
+                            <span className="truncate">Filter</span>
+                            <Badge
+                                variant={
+                                    totalFilters > 0 ? "default" : "secondary"
+                                }
+                                className={`${
+                                    totalFilters > 0
+                                        ? "ml-2 h-5 px-1.5 text-xs shrink-0"
+                                        : "ml-2 h-5 px-1.5 text-xs opacity-50 shrink-0"
+                                }`}
+                            >
+                                {totalFilters}
+                            </Badge>
+                        </Button>
+
+                        {/* Desktop Create Button */}
+                        <div className="hidden sm:flex">
+                            <DesktopCreateSheet
+                                isOpen={isDesktopSheetOpen}
+                                onOpenChange={setIsDesktopSheetOpen}
+                                onSuccess={handleModuleCreated}
+                            />
+                        </div>
+
+                        {/* Mobile Create Button */}
+                        <Button
+                            onClick={() => setIsMobileSheetOpen(true)}
+                            className="sm:hidden"
+                        >
+                            <Plus className="mr-2 h-4 w-4" />
+                            Create Module
+                        </Button>
+                    </div>
+                </div>
+
+                {/* Mobile Sheet - renders separately from header */}
+                <MobileCreateSheet
+                    isOpen={isMobileSheetOpen}
+                    onClose={() => setIsMobileSheetOpen(false)}
+                    onSuccess={handleModuleCreated}
+                />
+
+                {/* Modules Grid or Loading/Empty State */}
+                {loading ? (
+                    <Card>
+                        <CardContent className="flex items-center justify-center py-12">
+                            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                        </CardContent>
+                    </Card>
+                ) : filteredModules.length === 0 ? (
+                    <Card>
+                        <CardContent className="flex flex-col items-center justify-center py-12">
+                            <Layers className="h-12 w-12 text-muted-foreground mb-4" />
+                            <p className="text-muted-foreground text-lg">
+                                {hasActiveFilters
+                                    ? "No modules match your filters"
+                                    : "No modules found"}
+                            </p>
+                            <p className="text-muted-foreground text-sm">
+                                {hasActiveFilters
+                                    ? "Try adjusting your search or filters"
+                                    : "Create your first module to get started"}
+                            </p>
+                        </CardContent>
+                    </Card>
+                ) : (
+                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                        {filteredModules.map((module) => (
+                            <ModuleCard
+                                key={module.id}
+                                module={module}
+                                onToggleAvailability={handleToggleAvailability}
+                                isToggling={togglingModuleId === module.id}
+                            />
+                        ))}
+                    </div>
+                )}
+            </div>
+            {/* Mobile Bottom Sheet for Filters */}
+            <ModuleMobileFilterSheet
+                isOpen={showMobileFilters}
+                onClose={() => setShowMobileFilters(false)}
+                selectedStatuses={selectedStatuses}
+                selectedEnrollmentLevels={selectedEnrollmentLevels}
+                onToggleStatus={handleToggleStatus}
+                onToggleEnrollmentLevel={handleToggleEnrollmentLevel}
+                onClear={clearFilters}
+            />
+        </div>
+    );
+}

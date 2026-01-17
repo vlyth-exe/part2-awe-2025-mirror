@@ -9,14 +9,7 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-    Users,
-    GraduationCap,
-    Loader2,
-    Power,
-    PowerOff,
-} from "lucide-react";
-import type { Module } from "@/lib/auth";
+import { Users, GraduationCap, Loader2, Power, PowerOff } from "lucide-react";
 import type { ModuleCardProps } from "../types/module";
 
 /**
