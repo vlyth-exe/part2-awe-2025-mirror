@@ -25,6 +25,7 @@ export default function UsersPage() {
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [deletingUserId, setDeletingUserId] = useState<number | null>(null);
+    const [visibleCount, setVisibleCount] = useState(10);
 
     const { users, loading, error: usersError, refetch } = useUsers();
 
@@ -56,6 +57,10 @@ export default function UsersPage() {
         } finally {
             setDeletingUserId(null);
         }
+    };
+
+    const handleLoadMore = () => {
+        setVisibleCount((prev) => prev + 10);
     };
 
     return (
@@ -174,7 +179,7 @@ export default function UsersPage() {
                     <>
                         {/* Mobile Cards View */}
                         <UserMobileList
-                            users={filteredUsers}
+                            users={filteredUsers.slice(0, visibleCount)}
                             onDeleteUser={handleDeleteUser}
                             deletingUserId={deletingUserId}
                         />
@@ -182,11 +187,24 @@ export default function UsersPage() {
                         {/* Desktop Table View */}
                         <div className="hidden sm:block">
                             <UserTable
-                                users={filteredUsers}
+                                users={filteredUsers.slice(0, visibleCount)}
                                 onDeleteUser={handleDeleteUser}
                                 deletingUserId={deletingUserId}
                             />
                         </div>
+
+                        {/* Load More Button */}
+                        {filteredUsers.length > visibleCount && (
+                            <div className="flex justify-center pt-4">
+                                <Button
+                                    onClick={handleLoadMore}
+                                    variant="outline"
+                                    className="w-full sm:w-auto"
+                                >
+                                    Load More
+                                </Button>
+                            </div>
+                        )}
                     </>
                 )}
             </div>

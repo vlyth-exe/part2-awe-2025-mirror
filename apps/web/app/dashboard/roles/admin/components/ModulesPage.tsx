@@ -40,6 +40,7 @@ export default function ModulesPage() {
         null,
     );
     const [showMobileFilters, setShowMobileFilters] = useState(false);
+    const [visibleCount, setVisibleCount] = useState(10);
 
     const { modules, loading, error: modulesError, refetch } = useModules();
 
@@ -77,6 +78,10 @@ export default function ModulesPage() {
         } finally {
             setTogglingModuleId(null);
         }
+    };
+
+    const handleLoadMore = () => {
+        setVisibleCount((prev) => prev + 10);
     };
 
     const handleDeleteModule = async (moduleId: number) => {
@@ -240,18 +245,41 @@ export default function ModulesPage() {
                         </CardContent>
                     </Card>
                 ) : (
-                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                        {filteredModules.map((module) => (
-                            <ModuleCard
-                                key={module.id}
-                                module={module}
-                                onToggleAvailability={handleToggleAvailability}
-                                isToggling={togglingModuleId === module.id}
-                                onDelete={handleDeleteModule}
-                                isDeleting={deletingModuleId === module.id}
-                            />
-                        ))}
-                    </div>
+                    <>
+                        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                            {filteredModules
+                                .slice(0, visibleCount)
+                                .map((module) => (
+                                    <ModuleCard
+                                        key={module.id}
+                                        module={module}
+                                        onToggleAvailability={
+                                            handleToggleAvailability
+                                        }
+                                        isToggling={
+                                            togglingModuleId === module.id
+                                        }
+                                        onDelete={handleDeleteModule}
+                                        isDeleting={
+                                            deletingModuleId === module.id
+                                        }
+                                    />
+                                ))}
+                        </div>
+
+                        {/* Load More Button */}
+                        {filteredModules.length > visibleCount && (
+                            <div className="flex justify-center pt-4">
+                                <Button
+                                    onClick={handleLoadMore}
+                                    variant="outline"
+                                    className="w-full sm:w-auto"
+                                >
+                                    Load More
+                                </Button>
+                            </div>
+                        )}
+                    </>
                 )}
             </div>
             {/* Mobile Bottom Sheet for Filters */}

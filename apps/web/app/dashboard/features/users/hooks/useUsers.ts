@@ -23,9 +23,7 @@ export function useUsers(): UseUsersReturn {
             setUsers(data);
         } catch (err) {
             setError(
-                err instanceof Error
-                    ? err.message
-                    : "Failed to fetch users",
+                err instanceof Error ? err.message : "Failed to fetch users",
             );
         } finally {
             setLoading(false);

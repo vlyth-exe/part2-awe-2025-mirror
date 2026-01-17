@@ -23,9 +23,7 @@ export function useModules(): UseModulesReturn {
             setModules(data);
         } catch (err) {
             setError(
-                err instanceof Error
-                    ? err.message
-                    : "Failed to fetch modules",
+                err instanceof Error ? err.message : "Failed to fetch modules",
             );
         } finally {
             setLoading(false);
