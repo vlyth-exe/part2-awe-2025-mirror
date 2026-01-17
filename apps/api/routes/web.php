@@ -49,6 +49,10 @@ Route::middleware("auth:sanctum")->group(function () {
         ModuleController::class,
         "assignTeacher",
     ]);
+    Route::delete("/modules/{module}/teachers/{teacherId}", [
+        ModuleController::class,
+        "removeTeacher",
+    ]);
     Route::delete("/modules/{module}/students/{studentId}", [
         ModuleController::class,
         "removeStudent",

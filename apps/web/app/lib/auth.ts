@@ -208,6 +208,58 @@ export const enrollInModule = async (
     return response.json();
 };
 
+export const assignTeacher = async (
+    moduleId: number,
+    teacherId: number,
+): Promise<{ message: string }> => {
+    const XSRF_TOKEN = await getCSRFToken();
+    const response = await fetch(
+        `${API_URL}/modules/${moduleId}/assign-teacher`,
+        {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json",
+                "X-XSRF-TOKEN": XSRF_TOKEN,
+            },
+            body: JSON.stringify({ teacher_id: teacherId }),
+        },
+    );
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(
+            error.error || error.message || "Failed to assign teacher",
+        );
+    }
+
+    return response.json();
+};
+
+export const removeTeacher = async (
+    moduleId: number,
+    teacherId: number,
+): Promise<{ message: string }> => {
+    const XSRF_TOKEN = await getCSRFToken();
+    const response = await fetch(
+        `${API_URL}/modules/${moduleId}/teachers/${teacherId}`,
+        {
+            method: "DELETE",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json",
+                "X-XSRF-TOKEN": XSRF_TOKEN,
+            },
+        },
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to remove teacher");
+    }
+
+    return response.json();
+};
+
 export const getModuleStudents = async (
     moduleId: number,
 ): Promise<ModuleStudent[]> => {

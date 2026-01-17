@@ -28,6 +28,7 @@ import {
     PowerOff,
     Trash2,
     AlertTriangle,
+    UserPlus,
 } from "lucide-react";
 import type { ModuleCardProps } from "../types/module";
 
@@ -41,6 +42,7 @@ export default function ModuleCard({
     isToggling,
     onDelete,
     isDeleting,
+    onManageTeachers,
 }: ModuleCardProps) {
     return (
         <Card>
@@ -105,6 +107,16 @@ export default function ModuleCard({
                                 Make Available
                             </>
                         )}
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="px-3"
+                        onClick={() =>
+                            onManageTeachers && onManageTeachers(module.id)
+                        }
+                    >
+                        <UserPlus className="h-4 w-4" />
                     </Button>
                     <AlertDialog>
                         <AlertDialogTrigger asChild>

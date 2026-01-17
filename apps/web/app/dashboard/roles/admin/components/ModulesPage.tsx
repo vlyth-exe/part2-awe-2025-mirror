@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toggleModuleAvailability, deleteModule } from "@/lib/auth";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,10 @@ import DesktopCreateSheet from "../../../features/modules/components/DesktopCrea
 import { ModuleSearch } from "../../../features/modules/components/ModuleSearch";
 import { ModuleFilters } from "../../../features/modules/components/ModuleFilters";
 import { ModuleMobileFilterSheet } from "../../../features/modules/components/ModuleMobileFilterSheet";
+import {
+    AssignTeacherSheet,
+    MobileAssignTeacherSheet,
+} from "../../../features/modules/components";
 
 /**
  * Modules Page Component
@@ -41,8 +45,25 @@ export default function ModulesPage() {
     );
     const [showMobileFilters, setShowMobileFilters] = useState(false);
     const [visibleCount, setVisibleCount] = useState(10);
+    const [isTeacherSheetOpen, setIsTeacherSheetOpen] = useState(false);
+    const [selectedModule, setSelectedModule] = useState<
+        (typeof modules)[0] | null
+    >(null);
+    const [isMobile, setIsMobile] = useState(false);
 
     const { modules, loading, error: modulesError, refetch } = useModules();
+
+    // Detect mobile screen size
+    useEffect(() => {
+        const checkMobile = () => {
+            setIsMobile(window.innerWidth < 640);
+        };
+
+        checkMobile();
+        window.addEventListener("resize", checkMobile);
+
+        return () => window.removeEventListener("resize", checkMobile);
+    }, []);
 
     const {
         searchQuery,
@@ -78,6 +99,18 @@ export default function ModulesPage() {
         } finally {
             setTogglingModuleId(null);
         }
+    };
+
+    const handleManageTeachers = (moduleId: number) => {
+        const selectedModuleData = modules.find((m) => m.id === moduleId);
+        if (selectedModuleData) {
+            setSelectedModule(selectedModuleData);
+            setIsTeacherSheetOpen(true);
+        }
+    };
+
+    const handleTeacherAssignmentSuccess = async () => {
+        await refetch();
     };
 
     const handleLoadMore = () => {
@@ -263,6 +296,7 @@ export default function ModulesPage() {
                                         isDeleting={
                                             deletingModuleId === module.id
                                         }
+                                        onManageTeachers={handleManageTeachers}
                                     />
                                 ))}
                         </div>
@@ -292,6 +326,27 @@ export default function ModulesPage() {
                 onToggleEnrollmentLevel={handleToggleEnrollmentLevel}
                 onClear={clearFilters}
             />
+
+            {/* Assign Teacher Sheet */}
+            {selectedModule && (
+                <>
+                    {/* Mobile Bottom Sheet */}
+                    <MobileAssignTeacherSheet
+                        isOpen={isTeacherSheetOpen && isMobile}
+                        onClose={() => setIsTeacherSheetOpen(false)}
+                        module={selectedModule}
+                        onSuccess={handleTeacherAssignmentSuccess}
+                    />
+
+                    {/* Desktop Side Sheet */}
+                    <AssignTeacherSheet
+                        isOpen={isTeacherSheetOpen && !isMobile}
+                        onOpenChange={setIsTeacherSheetOpen}
+                        module={selectedModule}
+                        onSuccess={handleTeacherAssignmentSuccess}
+                    />
+                </>
+            )}
         </div>
     );
 }

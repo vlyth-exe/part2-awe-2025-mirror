@@ -18,6 +18,8 @@ export interface ModuleCardProps {
     onDelete?: (id: number) => void;
     /** Whether this module is currently being deleted */
     isDeleting?: boolean;
+    /** Callback when manage teachers is clicked */
+    onManageTeachers?: (id: number) => void;
 }
 
 /**

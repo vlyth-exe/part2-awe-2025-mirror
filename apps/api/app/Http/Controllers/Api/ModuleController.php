@@ -173,6 +173,17 @@ class ModuleController extends Controller
         ]);
     }
 
+    public function removeTeacher(Module $module, $teacherId)
+    {
+        Gate::authorize("assignTeacher", $module);
+
+        $module->teachers()->detach($teacherId);
+
+        return response()->json([
+            "message" => "Teacher removed successfully",
+        ]);
+    }
+
     public function removeStudent(Module $module, $studentId)
     {
         Gate::authorize("removeStudent", $module);
