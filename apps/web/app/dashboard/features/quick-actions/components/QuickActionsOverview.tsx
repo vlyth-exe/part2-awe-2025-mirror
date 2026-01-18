@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import {
     Sheet,
     SheetContent,
@@ -11,7 +11,10 @@ import {
 import QuickActionsCard from "./QuickActionsCard";
 import { useQuickActionsIntegration } from "../hooks/useQuickActionsIntegration";
 import AddUserSheet from "@/dashboard/features/add-user/components/AddUserSheet";
+import { MobileAddUserSheet } from "@/dashboard/features/add-user/components";
 import CreateModuleForm from "@/dashboard/roles/admin/components/CreateModuleForm";
+import { MobileCreateSheet } from "@/dashboard/features/modules/components";
+import type { MobileCreateSheetProps } from "@/dashboard/features/modules/types/module";
 
 interface QuickActionsOverviewProps {
     /** Optional callback when a user is added */
@@ -47,6 +50,24 @@ export default function QuickActionsOverview({
     onSectionChange,
 }: QuickActionsOverviewProps) {
     console.log("🔄 QuickActionsOverview - Rendering");
+
+    // Mobile detection
+    const [isMobile, setIsMobile] = useState(false);
+
+    useEffect(() => {
+        const checkMobile = () => {
+            setIsMobile(window.innerWidth < 640);
+        };
+
+        // Initial check
+        checkMobile();
+
+        // Listen for resize events
+        window.addEventListener("resize", checkMobile);
+
+        // Cleanup on unmount
+        return () => window.removeEventListener("resize", checkMobile);
+    }, []);
 
     // Handler for section navigation actions
     const handleSectionNavigate = useCallback(
@@ -106,53 +127,96 @@ export default function QuickActionsOverview({
                 columns={1}
             />
 
-            {/* Add User Sheet */}
-            <AddUserSheet
-                isOpen={openSheet === "add-user"}
-                onClose={() => {
-                    console.log("✕ Add User Sheet closed");
-                    handlers.closeSheet();
-                }}
-                onUserAdded={() => {
-                    console.log("✓ User added, completing action");
-                    handlers.handleActionComplete("add-user");
-                }}
-            />
-
-            {/* Create Module Sheet - Controlled */}
-            <Sheet
-                open={openSheet === "create-module"}
-                onOpenChange={(open) => {
-                    console.log("📂 Create Module Sheet state changed:", open);
-                    if (!open) {
+            {/* Add User Sheet - Desktop */}
+            {!isMobile && (
+                <AddUserSheet
+                    isOpen={openSheet === "add-user"}
+                    onClose={() => {
+                        console.log("✕ Add User Sheet closed");
                         handlers.closeSheet();
-                    }
-                }}
-            >
-                <SheetContent side="right" className="w-full sm:max-w-md">
-                    <SheetHeader>
-                        <SheetTitle>Create New Module</SheetTitle>
-                        <SheetDescription>
-                            Create a new module and set its availability for
-                            enrollment.
-                        </SheetDescription>
-                    </SheetHeader>
-                    <div className="px-4 pb-4">
-                        <CreateModuleForm
-                            onSuccess={() => {
-                                console.log(
-                                    "✓ Module created, completing action",
-                                );
-                                handlers.handleActionComplete("create-module");
-                            }}
-                            onCancel={() => {
-                                console.log("✕ Module creation cancelled");
-                                handlers.closeSheet();
-                            }}
-                        />
-                    </div>
-                </SheetContent>
-            </Sheet>
+                    }}
+                    onUserAdded={() => {
+                        console.log("✓ User added, completing action");
+                        handlers.handleActionComplete("add-user");
+                    }}
+                />
+            )}
+
+            {/* Add User Sheet - Mobile */}
+            {isMobile && (
+                <MobileAddUserSheet
+                    isOpen={openSheet === "add-user"}
+                    onClose={() => {
+                        console.log("✕ Mobile Add User Sheet closed");
+                        handlers.closeSheet();
+                    }}
+                    onUserAdded={() => {
+                        console.log(
+                            "✓ User added on mobile, completing action",
+                        );
+                        handlers.handleActionComplete("add-user");
+                    }}
+                />
+            )}
+
+            {/* Create Module Sheet - Desktop */}
+            {!isMobile && (
+                <Sheet
+                    open={openSheet === "create-module"}
+                    onOpenChange={(open) => {
+                        console.log(
+                            "📂 Create Module Sheet state changed:",
+                            open,
+                        );
+                        if (!open) {
+                            handlers.closeSheet();
+                        }
+                    }}
+                >
+                    <SheetContent side="right" className="w-full sm:max-w-md">
+                        <SheetHeader>
+                            <SheetTitle>Create New Module</SheetTitle>
+                            <SheetDescription>
+                                Create a new module and set its availability for
+                                enrollment.
+                            </SheetDescription>
+                        </SheetHeader>
+                        <div className="px-4 pb-4">
+                            <CreateModuleForm
+                                onSuccess={() => {
+                                    console.log(
+                                        "✓ Module created, completing action",
+                                    );
+                                    handlers.handleActionComplete(
+                                        "create-module",
+                                    );
+                                }}
+                                onCancel={() => {
+                                    console.log("✕ Module creation cancelled");
+                                    handlers.closeSheet();
+                                }}
+                            />
+                        </div>
+                    </SheetContent>
+                </Sheet>
+            )}
+
+            {/* Create Module Sheet - Mobile */}
+            {isMobile && (
+                <MobileCreateSheet
+                    isOpen={openSheet === "create-module"}
+                    onClose={() => {
+                        console.log("✕ Mobile Create Module Sheet closed");
+                        handlers.closeSheet();
+                    }}
+                    onSuccess={() => {
+                        console.log(
+                            "✓ Module created on mobile, completing action",
+                        );
+                        handlers.handleActionComplete("create-module");
+                    }}
+                />
+            )}
         </>
     );
 }
