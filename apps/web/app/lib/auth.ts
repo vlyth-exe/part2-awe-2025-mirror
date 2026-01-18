@@ -356,14 +356,40 @@ export const generateMagicLink = async (
         }),
     });
 
+    // Helper function to safely parse response body
+    const getResponseBody = async (res: Response) => {
+        const contentType = res.headers.get("content-type");
+        if (contentType && contentType.includes("application/json")) {
+            try {
+                return await res.json();
+            } catch {
+                return null;
+            }
+        }
+        return null;
+    };
+
     if (!response.ok) {
-        const error = await response.json();
+        const errorData = await getResponseBody(response);
+        if (errorData && (errorData.error || errorData.message)) {
+            throw new Error(errorData.error || errorData.message);
+        }
+
+        // If we couldn't parse JSON, try to get text for debugging
+        const text = await response.text();
+        console.error("API Error Response:", text.substring(0, 500));
+
         throw new Error(
-            error.error || error.message || "Failed to generate magic link",
+            `Failed to generate magic link (Status: ${response.status}). The server returned an unexpected response. Please check that you are logged in as an admin and try again.`,
         );
     }
 
-    return response.json();
+    const data = await getResponseBody(response);
+    if (!data) {
+        throw new Error("Failed to parse response from server");
+    }
+
+    return data;
 };
 
 export const validateMagicLink = async (
@@ -388,6 +414,7 @@ export const setPasswordFromMagicLink = async (
     password: string,
     password_confirmation: string,
 ): Promise<{ message: string; user: User }> => {
+    const XSRF_TOKEN = await getCSRFToken();
     const response = await fetch(
         `${API_URL}/magic-link/setup-password/${token}`,
         {
@@ -395,6 +422,7 @@ export const setPasswordFromMagicLink = async (
             credentials: "include",
             headers: {
                 "Content-Type": "application/json",
+                "X-XSRF-TOKEN": XSRF_TOKEN,
             },
             body: JSON.stringify({
                 name,

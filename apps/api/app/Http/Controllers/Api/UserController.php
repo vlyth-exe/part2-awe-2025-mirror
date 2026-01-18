@@ -35,37 +35,37 @@ class UserController extends Controller
             );
         }
 
-        // Check if email already exists
-        $existingUser = User::where("email", $request->email)->first();
-        if ($existingUser) {
+            // Check if email already exists
+            $existingUser = User::where("email", $request->email)->first();
+            if ($existingUser) {
+                return response()->json(
+                    ["error" => "A user with this email already exists."],
+                    400,
+                );
+            }
+
+            // Generate token and create magic link
+            $token = MagicLink::generateToken();
+            $userRoleId =
+                $request->user_role_id ??
+                UserRole::where("role", "student")->value("id");
+
+            $magicLink = MagicLink::create([
+                "email" => $request->email,
+                "token" => $token,
+                "user_role_id" => $userRoleId,
+                "expires_at" => now()->addHours(24), // Expires in 24 hours
+            ]);
+
             return response()->json(
-                ["error" => "A user with this email already exists."],
-                400,
+                [
+                    "magic_link" => $magicLink->getUrl(),
+                    "email" => $magicLink->email,
+                    "expires_at" => $magicLink->expires_at,
+                    "message" =>
+                        "Magic link generated successfully. Copy it below.",
+                ],
+                201,
             );
-        }
-
-        // Generate token and create magic link
-        $token = MagicLink::generateToken();
-        $userRoleId =
-            $request->user_role_id ??
-            UserRole::where("role", "student")->value("id");
-
-        $magicLink = MagicLink::create([
-            "email" => $request->email,
-            "token" => $token,
-            "user_role_id" => $userRoleId,
-            "expires_at" => now()->addHours(24), // Expires in 24 hours
-        ]);
-
-        return response()->json(
-            [
-                "magic_link" => $magicLink->getUrl(),
-                "email" => $magicLink->email,
-                "expires_at" => $magicLink->expires_at,
-                "message" =>
-                    "Magic link generated successfully. Copy it below.",
-            ],
-            201,
-        );
     }
 }

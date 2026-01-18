@@ -7,9 +7,21 @@ use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\LoginController;
 use App\Http\Controllers\Api\LogoutController;
 use App\Http\Controllers\Api\ModuleController;
+use App\Http\Controllers\Api\MagicLinkController;
 
 Route::post("/login", [LoginController::class, "login"]);
 Route::post("/logout", [LogoutController::class, "logout"]);
+
+// Public Magic Link Routes (for user registration)
+// These must be outside auth:sanctum middleware
+Route::get("/magic-link/validate/{token}", [
+    MagicLinkController::class,
+    "validateToken",
+]);
+Route::post("/magic-link/setup-password/{token}", [
+    MagicLinkController::class,
+    "setPassword",
+]);
 
 Route::middleware("auth:sanctum")->group(function () {
     Route::get("/user", function () {

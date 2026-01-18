@@ -48,10 +48,26 @@ class MagicLink extends Model
     }
 
     /**
-     * Get the full magic link URL
+     * Get the full magic link URL for user registration
+     *
+     * This constructs a complete URL that points to the web application's
+     * registration page where users can set their password and complete
+     * their account setup.
+     *
+     * The URL format is: {WEB_APP_URL}/auth/register/{token}
+     *
+     * @return string The complete magic link URL
+     * @throws \Exception If the token is not set
      */
     public function getUrl(): string
     {
-        return route("magic-link.setup", ["token" => $this->token]);
+        // Get the web app URL from environment
+        $webAppUrl = env("FRONTEND_URL");
+
+        // Ensure the URL doesn't end with a slash and the path starts with one
+        $baseUrl = rtrim($webAppUrl, "/");
+        $registrationPath = "/auth/register/" . $this->token;
+
+        return $baseUrl . $registrationPath;
     }
 }

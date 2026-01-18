@@ -5,7 +5,13 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, AlertCircle, Users, Filter } from "lucide-react";
+import {
+    CheckCircle,
+    AlertCircle,
+    Users,
+    Filter,
+    UserPlus,
+} from "lucide-react";
 import { ContentOnlySkeleton } from "../../../components/ui/DashboardSkeleton";
 import { deleteUser } from "@/lib/auth";
 import { useUsers } from "../../../features/users/hooks/useUsers";
@@ -15,6 +21,7 @@ import UserMobileList from "../../../features/users/components/UserMobileList";
 import { UserSearch } from "../../../features/users/components/UserSearch";
 import { UserFilters } from "../../../features/users/components/UserFilters";
 import { UserMobileFilterSheet } from "../../../features/users/components/UserMobileFilterSheet";
+import AddUserSheet from "../../../features/users/components/AddUserSheet";
 
 /**
  * Users Page Component
@@ -23,6 +30,7 @@ import { UserMobileFilterSheet } from "../../../features/users/components/UserMo
  */
 export default function UsersPage() {
     const [showMobileFilters, setShowMobileFilters] = useState(false);
+    const [showAddUserSheet, setShowAddUserSheet] = useState(false);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [deletingUserId, setDeletingUserId] = useState<number | null>(null);
@@ -97,6 +105,13 @@ export default function UsersPage() {
                     <div className="flex flex-row items-center justify-between gap-2">
                         <h2 className="text-2xl font-semibold">Users</h2>
                         <div className="flex items-center gap-2 shrink-0">
+                            <Button
+                                onClick={() => setShowAddUserSheet(true)}
+                                className="sm:w-auto w-full"
+                            >
+                                <UserPlus className="h-4 w-4 mr-2" />
+                                Add User
+                            </Button>
                             <span className="text-xs text-slate-500 whitespace-nowrap">
                                 {filteredUsers.length} of {users.length}
                             </span>
@@ -214,6 +229,13 @@ export default function UsersPage() {
                 onToggleRole={handleToggleRole}
                 onToggleStatus={handleToggleStatus}
                 onClear={clearFilters}
+            />
+
+            {/* Add User Sheet */}
+            <AddUserSheet
+                isOpen={showAddUserSheet}
+                onClose={() => setShowAddUserSheet(false)}
+                onUserAdded={refetch}
             />
         </div>
     );
