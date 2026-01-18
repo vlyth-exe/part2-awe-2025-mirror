@@ -12,9 +12,15 @@ import {
 import QuickActionsCard from "./QuickActionsCard";
 import { useQuickActionsIntegration } from "../hooks/useQuickActionsIntegration";
 import AddUserSheet from "@/dashboard/features/add-user/components/AddUserSheet";
+<<<<<<< HEAD
 import { MobileAddUserSheet } from "@/dashboard/features/add-user/components/MobileAddUserSheet";
 import { MobileCreateSheet } from "@/dashboard/features/modules/components/MobileCreateSheet";
+=======
+import { MobileAddUserSheet } from "@/dashboard/features/add-user/components";
+>>>>>>> f475e198a1bfc0676500bd612ae3066e60a8b19c
 import CreateModuleForm from "@/dashboard/roles/admin/components/CreateModuleForm";
+import { MobileCreateSheet } from "@/dashboard/features/modules/components";
+import type { MobileCreateSheetProps } from "@/dashboard/features/modules/types/module";
 
 interface QuickActionsOverviewProps {
     /** Optional callback when a user is added */
@@ -51,7 +57,11 @@ export default function QuickActionsOverview({
 }: QuickActionsOverviewProps) {
     console.log("🔄 QuickActionsOverview - Rendering");
 
+<<<<<<< HEAD
     // Detect if we're on mobile
+=======
+    // Mobile detection
+>>>>>>> f475e198a1bfc0676500bd612ae3066e60a8b19c
     const [isMobile, setIsMobile] = useState(false);
 
     useEffect(() => {
@@ -59,9 +69,19 @@ export default function QuickActionsOverview({
             setIsMobile(window.innerWidth < 640);
         };
 
+<<<<<<< HEAD
         checkMobile();
         window.addEventListener("resize", checkMobile);
 
+=======
+        // Initial check
+        checkMobile();
+
+        // Listen for resize events
+        window.addEventListener("resize", checkMobile);
+
+        // Cleanup on unmount
+>>>>>>> f475e198a1bfc0676500bd612ae3066e60a8b19c
         return () => window.removeEventListener("resize", checkMobile);
     }, []);
 
@@ -123,6 +143,7 @@ export default function QuickActionsOverview({
                 columns={1}
             />
 
+<<<<<<< HEAD
             {/* Add User Sheet - Mobile Bottom Sheet */}
             {isMobile ? (
                 <MobileAddUserSheet
@@ -137,10 +158,15 @@ export default function QuickActionsOverview({
                     }}
                 />
             ) : (
+=======
+            {/* Add User Sheet - Desktop */}
+            {!isMobile && (
+>>>>>>> f475e198a1bfc0676500bd612ae3066e60a8b19c
                 <AddUserSheet
                     isOpen={openSheet === "add-user"}
                     onClose={() => {
                         console.log("✕ Add User Sheet closed");
+<<<<<<< HEAD
                         handlers.closeSheet();
                     }}
                     onUserAdded={() => {
@@ -165,6 +191,36 @@ export default function QuickActionsOverview({
                     }}
                 />
             ) : (
+=======
+                        handlers.closeSheet();
+                    }}
+                    onUserAdded={() => {
+                        console.log("✓ User added, completing action");
+                        handlers.handleActionComplete("add-user");
+                    }}
+                />
+            )}
+
+            {/* Add User Sheet - Mobile */}
+            {isMobile && (
+                <MobileAddUserSheet
+                    isOpen={openSheet === "add-user"}
+                    onClose={() => {
+                        console.log("✕ Mobile Add User Sheet closed");
+                        handlers.closeSheet();
+                    }}
+                    onUserAdded={() => {
+                        console.log(
+                            "✓ User added on mobile, completing action",
+                        );
+                        handlers.handleActionComplete("add-user");
+                    }}
+                />
+            )}
+
+            {/* Create Module Sheet - Desktop */}
+            {!isMobile && (
+>>>>>>> f475e198a1bfc0676500bd612ae3066e60a8b19c
                 <Sheet
                     open={openSheet === "create-module"}
                     onOpenChange={(open) => {
@@ -204,6 +260,26 @@ export default function QuickActionsOverview({
                     </SheetContent>
                 </Sheet>
             )}
+<<<<<<< HEAD
+=======
+
+            {/* Create Module Sheet - Mobile */}
+            {isMobile && (
+                <MobileCreateSheet
+                    isOpen={openSheet === "create-module"}
+                    onClose={() => {
+                        console.log("✕ Mobile Create Module Sheet closed");
+                        handlers.closeSheet();
+                    }}
+                    onSuccess={() => {
+                        console.log(
+                            "✓ Module created on mobile, completing action",
+                        );
+                        handlers.handleActionComplete("create-module");
+                    }}
+                />
+            )}
+>>>>>>> f475e198a1bfc0676500bd612ae3066e60a8b19c
         </>
     );
 }
