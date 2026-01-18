@@ -68,4 +68,23 @@ class UserController extends Controller
             201,
         );
     }
+
+    public function destroy(User $user)
+    {
+        // Prevent users from deleting themselves
+        if ($user->id === auth()->id()) {
+            return response()->json(
+                ["error" => "You cannot delete your own account."],
+                403,
+            );
+        }
+
+        // Delete the user
+        $user->delete();
+
+        return response()->json(
+            ["message" => "User deleted successfully"],
+            200,
+        );
+    }
 }
