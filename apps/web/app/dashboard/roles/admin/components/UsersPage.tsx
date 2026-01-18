@@ -5,7 +5,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, AlertCircle, Loader2, Users, Filter } from "lucide-react";
+import { CheckCircle, AlertCircle, Users, Filter } from "lucide-react";
+import { ContentOnlySkeleton } from "../../../components/ui/DashboardSkeleton";
 import { deleteUser } from "@/lib/auth";
 import { useUsers } from "../../../features/users/hooks/useUsers";
 import { useUserFilters } from "../../../features/users/hooks/useUserFilters";
@@ -154,11 +155,7 @@ export default function UsersPage() {
 
                 {/* Users Table or Loading/Empty State */}
                 {loading ? (
-                    <Card>
-                        <CardContent className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                        </CardContent>
-                    </Card>
+                    <ContentOnlySkeleton />
                 ) : filteredUsers.length === 0 ? (
                     <Card>
                         <CardContent className="flex flex-col items-center justify-center py-12">

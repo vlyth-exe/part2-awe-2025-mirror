@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Activity } from "lucide-react";
+import { ContentOnlySkeleton } from "../../../components/ui/DashboardSkeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { getAllUsers, getModules } from "@/lib/auth";
 import CompletionHeatmap from "./CompletionHeatmap";
@@ -257,15 +258,7 @@ export default function StatisticsPage() {
     }, []);
 
     if (loading) {
-        return (
-            <div className="m-3 space-y-6">
-                <Card>
-                    <CardContent className="flex items-center justify-center py-12">
-                        <Activity className="h-8 w-8 animate-spin text-muted-foreground" />
-                    </CardContent>
-                </Card>
-            </div>
-        );
+        return <ContentOnlySkeleton />;
     }
 
     if (error) {

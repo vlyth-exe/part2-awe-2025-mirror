@@ -6,14 +6,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-    CheckCircle,
-    AlertCircle,
-    Loader2,
-    Layers,
-    Plus,
-    Filter,
-} from "lucide-react";
+import { CheckCircle, AlertCircle, Layers, Plus, Filter } from "lucide-react";
 import { useModules } from "../../../features/modules/hooks/useModules";
 import { useModuleFilters } from "../../../features/modules/hooks/useModuleFilters";
 import ModuleCard from "../../../features/modules/components/ModuleCard";
@@ -26,6 +19,7 @@ import {
     AssignTeacherSheet,
     MobileAssignTeacherSheet,
 } from "../../../features/modules/components";
+import { ContentOnlySkeleton } from "../../../components/ui/DashboardSkeleton";
 
 /**
  * Modules Page Component
@@ -256,11 +250,7 @@ export default function ModulesPage() {
 
                 {/* Modules Grid or Loading/Empty State */}
                 {loading ? (
-                    <Card>
-                        <CardContent className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                        </CardContent>
-                    </Card>
+                    <ContentOnlySkeleton />
                 ) : filteredModules.length === 0 ? (
                     <Card>
                         <CardContent className="flex flex-col items-center justify-center py-12">

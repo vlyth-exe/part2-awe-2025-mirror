@@ -16,6 +16,61 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 
+/**
+ * ContentOnlySkeleton - A skeleton loader for the content area only
+ * Use this when you already have a sidebar and just need to show loading state for content
+ */
+export function ContentOnlySkeleton() {
+    return (
+        <div className="space-y-6">
+            {/* Header */}
+            <div className="flex justify-between">
+                <div className="space-y-2">
+                    <Skeleton className="h-8 w-48" />
+                    <Skeleton className="h-4 w-32" />
+                </div>
+                <Skeleton className="h-9 w-24" />
+            </div>
+
+            {/* Stats Cards */}
+            <div className="grid gap-4 md:grid-cols-3">
+                {[1, 2, 3].map((i) => (
+                    <div key={i} className="p-6 border rounded-lg">
+                        <div className="flex justify-between">
+                            <div className="space-y-2">
+                                <Skeleton className="h-4 w-20" />
+                                <Skeleton className="h-8 w-16" />
+                            </div>
+                            <Skeleton className="h-8 w-8 rounded-full" />
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* Content Card */}
+            <div className="p-6 border rounded-lg space-y-4">
+                <Skeleton className="h-6 w-32" />
+                <div className="space-y-2">
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                </div>
+                {[1, 2, 3].map((i) => (
+                    <div
+                        key={i}
+                        className="flex justify-between p-3 border rounded"
+                    >
+                        <div className="space-y-2">
+                            <Skeleton className="h-5 w-32" />
+                            <Skeleton className="h-4 w-16" />
+                        </div>
+                        <Skeleton className="h-8 w-16" />
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
 export function DashboardSkeleton() {
     return (
         <SidebarProvider>
