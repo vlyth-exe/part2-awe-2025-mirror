@@ -21,7 +21,7 @@ import UserMobileList from "../../../features/users/components/UserMobileList";
 import { UserSearch } from "../../../features/users/components/UserSearch";
 import { UserFilters } from "../../../features/users/components/UserFilters";
 import { UserMobileFilterSheet } from "../../../features/users/components/UserMobileFilterSheet";
-import AddUserSheet from "../../../features/users/components/AddUserSheet";
+import { AddUserSheet, MobileAddUserSheet } from "../../../features/add-user";
 
 /**
  * Users Page Component
@@ -30,7 +30,8 @@ import AddUserSheet from "../../../features/users/components/AddUserSheet";
  */
 export default function UsersPage() {
     const [showMobileFilters, setShowMobileFilters] = useState(false);
-    const [showAddUserSheet, setShowAddUserSheet] = useState(false);
+    const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
+    const [isDesktopSheetOpen, setIsDesktopSheetOpen] = useState(false);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [deletingUserId, setDeletingUserId] = useState<number | null>(null);
@@ -104,18 +105,9 @@ export default function UsersPage() {
                     {/* Title and User Count */}
                     <div className="flex flex-row items-center justify-between gap-2">
                         <h2 className="text-2xl font-semibold">Users</h2>
-                        <div className="flex items-center gap-2 shrink-0">
-                            <Button
-                                onClick={() => setShowAddUserSheet(true)}
-                                className="sm:w-auto w-full"
-                            >
-                                <UserPlus className="h-4 w-4 mr-2" />
-                                Add User
-                            </Button>
-                            <span className="text-xs text-slate-500 whitespace-nowrap">
-                                {filteredUsers.length} of {users.length}
-                            </span>
-                        </div>
+                        <span className="text-xs text-slate-500 whitespace-nowrap">
+                            {filteredUsers.length} of {users.length}
+                        </span>
                     </div>
 
                     {/* Search and Filters - stacked on mobile, row on desktop */}
@@ -164,6 +156,24 @@ export default function UsersPage() {
                             >
                                 {totalFilters}
                             </Badge>
+                        </Button>
+
+                        {/* Mobile Add User Button */}
+                        <Button
+                            onClick={() => setIsMobileSheetOpen(true)}
+                            className="sm:hidden"
+                        >
+                            <UserPlus className="h-4 w-4 mr-2" />
+                            Add User
+                        </Button>
+
+                        {/* Desktop Add User Button */}
+                        <Button
+                            onClick={() => setIsDesktopSheetOpen(true)}
+                            className="hidden sm:flex"
+                        >
+                            <UserPlus className="h-4 w-4 mr-2" />
+                            Add User
                         </Button>
                     </div>
                 </div>
@@ -231,12 +241,21 @@ export default function UsersPage() {
                 onClear={clearFilters}
             />
 
-            {/* Add User Sheet */}
-            <AddUserSheet
-                isOpen={showAddUserSheet}
-                onClose={() => setShowAddUserSheet(false)}
+            {/* Add User Sheet - Mobile Bottom Sheet */}
+            <MobileAddUserSheet
+                isOpen={isMobileSheetOpen}
+                onClose={() => setIsMobileSheetOpen(false)}
                 onUserAdded={refetch}
             />
+
+            {/* Add User Sheet - Desktop */}
+            <div className="hidden sm:block">
+                <AddUserSheet
+                    isOpen={isDesktopSheetOpen}
+                    onClose={() => setIsDesktopSheetOpen(false)}
+                    onUserAdded={refetch}
+                />
+            </div>
         </div>
     );
 }
