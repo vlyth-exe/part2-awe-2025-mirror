@@ -16,6 +16,7 @@ import { Layers, Users, BarChart3, Activity } from "lucide-react";
 import OverviewPage from "./OverviewPage";
 import ModulesPage from "./ModulesPage";
 import UsersPage from "./UsersPage";
+import StatisticsPage from "./StatisticsPage";
 
 interface AdminDashboardProps {
     user: User;
@@ -87,6 +88,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
                     {currentSection === "overview" && <OverviewPage />}
                     {currentSection === "modules" && <ModulesPage />}
                     {currentSection === "users" && <UsersPage />}
+                    {currentSection === "stats" && <StatisticsPage />}
                 </div>
             </SidebarInset>
         </SidebarProvider>
