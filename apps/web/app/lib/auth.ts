@@ -330,3 +330,86 @@ export const getAllUsers = async (): Promise<User[]> => {
     const json = await response.json();
     return json.data;
 };
+
+export interface MagicLinkResponse {
+    magic_link: string;
+    email: string;
+    expires_at: string;
+    message: string;
+}
+
+export const generateMagicLink = async (
+    email: string,
+    userRoleId?: number,
+): Promise<MagicLinkResponse> => {
+    const XSRF_TOKEN = await getCSRFToken();
+    const response = await fetch(`${API_URL}/magic-link/generate`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+            "X-XSRF-TOKEN": XSRF_TOKEN,
+        },
+        body: JSON.stringify({
+            email,
+            user_role_id: userRoleId,
+        }),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(
+            error.error || error.message || "Failed to generate magic link",
+        );
+    }
+
+    return response.json();
+};
+
+export const validateMagicLink = async (
+    token: string,
+): Promise<{ valid: boolean; email?: string; error?: string }> => {
+    const response = await fetch(`${API_URL}/magic-link/validate/${token}`, {
+        method: "GET",
+        credentials: "include",
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        return { valid: false, error: error.error || "Invalid token" };
+    }
+
+    return response.json();
+};
+
+export const setPasswordFromMagicLink = async (
+    token: string,
+    name: string,
+    password: string,
+    password_confirmation: string,
+): Promise<{ message: string; user: User }> => {
+    const response = await fetch(
+        `${API_URL}/magic-link/setup-password/${token}`,
+        {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                name,
+                password,
+                password_confirmation,
+            }),
+        },
+    );
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(
+            error.error || error.message || "Failed to set password",
+        );
+    }
+
+    return response.json();
+};
