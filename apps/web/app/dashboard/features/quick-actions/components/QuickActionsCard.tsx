@@ -33,7 +33,6 @@ export default function QuickActionsCard({
     title = "Quick Actions",
     description = "Frequently used actions for faster navigation",
     actions: customActions,
-    columns = 1,
     showDescriptions = false,
 }: QuickActionsCardProps) {
     // Use custom actions directly if provided (they already have handlers), otherwise use the hook

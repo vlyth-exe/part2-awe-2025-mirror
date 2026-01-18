@@ -146,38 +146,38 @@ export default function CreateModuleForm({
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex gap-3">
-                    <Button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="flex-1 h-11 text-base font-medium shadow-md transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md"
-                    >
-                        {isSubmitting ? (
-                            <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Creating...
-                            </>
-                        ) : (
-                            <>
-                                <Sparkles className="mr-2 h-4 w-4" />
-                                Create Module
-                            </>
-                        )}
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => {
-                            reset();
-                            resetState();
-                            onCancel();
-                        }}
-                        disabled={isSubmitting}
-                        className="h-11 px-6 text-base font-medium transition-all duration-200 hover:bg-muted hover:translate-y-px active:translate-y-0"
-                    >
-                        Cancel
-                    </Button>
-                </div>
+                    <div className="flex gap-3">
+                        <Button
+                            type="submit"
+                            disabled={isSubmitting}
+                            className="flex-1 h-11 text-base font-medium shadow-md transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md"
+                        >
+                            {isSubmitting ? (
+                                <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Creating...
+                                </>
+                            ) : (
+                                <>
+                                    <Sparkles className="mr-2 h-4 w-4" />
+                                    Create Module
+                                </>
+                            )}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => {
+                                reset();
+                                resetState();
+                                onCancel();
+                            }}
+                            disabled={isSubmitting}
+                            className="h-11 px-6 text-base font-medium transition-all duration-200 hover:bg-muted hover:translate-y-px active:translate-y-0"
+                        >
+                            Cancel
+                        </Button>
+                    </div>
             </form>
         </div>
     );
