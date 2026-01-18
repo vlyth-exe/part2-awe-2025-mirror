@@ -85,7 +85,9 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
                     </h2>
                 </header>
                 <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-                    {currentSection === "overview" && <OverviewPage />}
+                    {currentSection === "overview" && (
+                        <OverviewPage onSectionChange={setCurrentSection} />
+                    )}
                     {currentSection === "modules" && <ModulesPage />}
                     {currentSection === "users" && <UsersPage />}
                     {currentSection === "stats" && <StatisticsPage />}

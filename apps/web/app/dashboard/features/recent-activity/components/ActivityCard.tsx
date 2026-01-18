@@ -68,7 +68,7 @@ export function ActivityCard() {
     }
 
     return (
-        <div className="mt-3" ref={activitiesCardRef}>
+        <div ref={activitiesCardRef}>
             <Card>
                 <CardHeader className="space-y-3 pb-3">
                     <div className="flex flex-row items-center justify-between gap-2">
@@ -219,7 +219,7 @@ export function ActivityCard() {
                         <RecentActivityVirtualList
                             items={filteredActivities}
                             itemHeight={ITEM_HEIGHT}
-                            containerHeight={520}
+                            containerHeight={420}
                             renderItem={(activity, index, style) => {
                                 const config = getActivityConfig(activity.type);
                                 return (
