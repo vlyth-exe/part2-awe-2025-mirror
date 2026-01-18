@@ -37,6 +37,7 @@ Route::middleware("auth:sanctum")->group(function () {
     Route::get("/users", [UserController::class, "index"]);
     Route::get("/user/{user}", [UserController::class, "show"]);
     Route::put("/user/{user}", [ModuleController::class, "changeUserRole"]);
+    Route::delete("/users/{user}", [UserController::class, "destroy"]);
     // Magic Link Generation (Admin Only)
     Route::post("/magic-link/generate", [
         UserController::class,
