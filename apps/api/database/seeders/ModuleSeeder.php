@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Module;
 use Illuminate\Database\Seeder;
 
 class ModuleSeeder extends Seeder
@@ -12,16 +12,22 @@ class ModuleSeeder extends Seeder
      */
     public function run(): void
     {
-        $modules = [
-            'Web Application Technology',
-            'Object Orientated Programming',
-            'Developing Mobile Applications',
-            'Advanced Web Engineering',
+        // Create known modules (for consistent testing)
+        $knownModules = [
+            "Web Application Technology",
+            "Object Orientated Programming",
+            "Developing Mobile Applications",
+            "Advanced Web Engineering",
         ];
-        foreach ($modules as $module) {
-            \App\Models\Module::create([
-                'module' => $module,
-            ]);
+
+        foreach ($knownModules as $module) {
+            Module::firstOrCreate(["module" => $module], ["module" => $module]);
         }
+
+        // Create additional random modules using factory
+        // This generates realistic test data for scalability testing
+        Module::factory()
+            ->count(6) // Create 6 additional random modules
+            ->create();
     }
 }
