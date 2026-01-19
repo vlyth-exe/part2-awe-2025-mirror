@@ -43,8 +43,6 @@ interface UseOverviewRecentActivityReturn {
     clearFilters: () => void;
 }
 
-const DAYS_TO_SHOW = 30; // Only show activities from last 30 days
-
 // Helper function to get relative time string
 export function getRelativeTime(date: Date): string {
     const now = new Date();
@@ -72,17 +70,6 @@ function safeParseDate(date: string | Date | undefined | null): Date {
 
     const parsed = new Date(date);
     return isNaN(parsed.getTime()) ? new Date() : parsed;
-}
-
-// Filter activities by date (only last N days)
-function filterActivitiesByDate(
-    activities: Activity[],
-    days: number,
-): Activity[] {
-    const cutoffDate = new Date();
-    cutoffDate.setDate(cutoffDate.getDate() - days);
-
-    return activities.filter((activity) => activity.timestamp >= cutoffDate);
 }
 
 // Generate activities from real data using existing endpoints
@@ -138,13 +125,23 @@ function generateActivities(users: User[], modules: Module[]): Activity[] {
     });
 
     // 4. Student completions (from pivot.completed_date)
+    let completionCount = 0;
+    let moduleCompletionCounts: Record<string, number> = {};
+
     modules.forEach((module) => {
         if (module.students && module.students.length > 0) {
             module.students.forEach((student: ModuleStudent) => {
-                if (student.pivot?.completed_date && student.pivot?.status) {
+                if (
+                    student.pivot?.completed_date &&
+                    student.pivot?.status === "passed"
+                ) {
                     const completedDate = safeParseDate(
                         student.pivot.completed_date,
                     );
+                    completionCount++;
+                    moduleCompletionCounts[module.module] =
+                        (moduleCompletionCounts[module.module] || 0) + 1;
+
                     activities.push({
                         id: `complete-${module.id}-${student.id}`,
                         type: "StudentCompleted",
@@ -214,12 +211,7 @@ export const useOverviewRecentActivity =
                         users,
                         modules,
                     );
-                    const filteredActivities = filterActivitiesByDate(
-                        generatedActivities,
-                        DAYS_TO_SHOW,
-                    );
-
-                    setActivities(filteredActivities);
+                    setActivities(generatedActivities);
                     setLoading(false);
                 } catch (err) {
                     setError(
