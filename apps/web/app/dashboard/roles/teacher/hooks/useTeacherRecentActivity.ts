@@ -41,7 +41,7 @@ interface UseTeacherRecentActivityReturn {
     teacherModules: Module[];
 }
 
-const DAYS_TO_SHOW = 30;
+const DAYS_TO_SHOW = 360;
 
 export function getRelativeTime(date: Date): string {
     const now = new Date();
