@@ -4,3 +4,4 @@
  */
 
 export * from "./createModule";
+export * from "./userManagement";

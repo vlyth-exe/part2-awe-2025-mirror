@@ -5,4 +5,5 @@
  * These components provide functionality for changing user roles (student, teacher, old_student).
  */
 export { default as ChangeUserRoleSheet } from "./ChangeUserRoleSheet";
+export { default as ChangeUserRoleForm } from "./ChangeUserRoleForm";
 export { MobileChangeUserRoleSheet } from "./MobileChangeUserRoleSheet";
