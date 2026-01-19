@@ -260,6 +260,30 @@ export const removeTeacher = async (
     return response.json();
 };
 
+export const removeStudent = async (
+    moduleId: number,
+    studentId: number,
+): Promise<{ message: string }> => {
+    const XSRF_TOKEN = await getCSRFToken();
+    const response = await fetch(
+        `${API_URL}/modules/${moduleId}/students/${studentId}`,
+        {
+            method: "DELETE",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json",
+                "X-XSRF-TOKEN": XSRF_TOKEN,
+            },
+        },
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to remove student");
+    }
+
+    return response.json();
+};
+
 export const getModuleStudents = async (
     moduleId: number,
 ): Promise<ModuleStudent[]> => {
@@ -315,6 +339,52 @@ export const deleteUser = async (userId: number): Promise<void> => {
     if (!response.ok) {
         throw new Error("Failed to delete user");
     }
+};
+
+export const changeUserRole = async (
+    userId: number,
+    roleId: number,
+): Promise<{ message: string }> => {
+    const XSRF_TOKEN = await getCSRFToken();
+    const response = await fetch(`${API_URL}/user/${userId}`, {
+        method: "PUT",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+            "X-XSRF-TOKEN": XSRF_TOKEN,
+        },
+        body: JSON.stringify({ role_id: roleId }),
+    });
+
+    // Helper function to safely parse response body
+    const getResponseBody = async (res: Response) => {
+        const contentType = res.headers.get("content-type");
+        if (contentType && contentType.includes("application/json")) {
+            try {
+                return await res.json();
+            } catch {
+                return null;
+            }
+        }
+        return null;
+    };
+
+    if (!response.ok) {
+        const errorData = await getResponseBody(response);
+        if (errorData && (errorData.error || errorData.message)) {
+            throw new Error(errorData.error || errorData.message);
+        }
+
+        // If we couldn't parse JSON, try to get text for debugging
+        const text = await response.text();
+        console.error("API Error Response:", text.substring(0, 500));
+
+        throw new Error(
+            `Failed to change user role (Status: ${response.status}). The server returned an unexpected response.`,
+        );
+    }
+
+    return response.json();
 };
 
 export const getAllUsers = async (): Promise<User[]> => {

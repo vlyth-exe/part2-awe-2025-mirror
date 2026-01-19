@@ -22,6 +22,7 @@ import {
     AlertTriangle,
     Loader2,
     MoreVertical,
+    UserPen,
 } from "lucide-react";
 import type { User as UserType } from "@/lib/auth";
 import { USER_ROLE_LABELS } from "../constants/userTypes";
@@ -37,6 +38,8 @@ interface UserMobileListProps {
     users: UserType[];
     onDeleteUser?: (userId: number) => void;
     deletingUserId?: number | null;
+    onChangeRole?: (user: UserType) => void;
+    currentUserId?: number | null;
 }
 
 /**
@@ -48,6 +51,8 @@ export default function UserMobileList({
     users,
     onDeleteUser,
     deletingUserId,
+    onChangeRole,
+    currentUserId,
 }: UserMobileListProps) {
     const getRoleIcon = (role: UserRoleType) => {
         switch (role) {
@@ -123,6 +128,17 @@ export default function UserMobileList({
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
+                                    {onChangeRole &&
+                                        currentUserId !== user.id && (
+                                            <DropdownMenuItem
+                                                onClick={() =>
+                                                    onChangeRole(user)
+                                                }
+                                            >
+                                                <UserPen className="h-4 w-4 mr-2" />
+                                                Change Role
+                                            </DropdownMenuItem>
+                                        )}
                                     <AlertDialog>
                                         <AlertDialogTrigger asChild>
                                             <DropdownMenuItem

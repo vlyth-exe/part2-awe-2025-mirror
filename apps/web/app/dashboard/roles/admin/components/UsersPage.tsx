@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { ContentOnlySkeleton } from "../../../components/ui/DashboardSkeleton";
 import { deleteUser } from "@/lib/auth";
+import type { User as UserType } from "@/lib/auth";
+import { useAuth } from "@/hooks/useAuth";
 import { useUsers } from "../../../features/users/hooks/useUsers";
 import { useUserFilters } from "../../../features/users/hooks/useUserFilters";
 import UserTable from "../../../features/users/components/UserTable";
@@ -22,6 +24,10 @@ import { UserSearch } from "../../../features/users/components/UserSearch";
 import { UserFilters } from "../../../features/users/components/UserFilters";
 import { UserMobileFilterSheet } from "../../../features/users/components/UserMobileFilterSheet";
 import { AddUserSheet, MobileAddUserSheet } from "../../../features/add-user";
+import {
+    ChangeUserRoleSheet,
+    MobileChangeUserRoleSheet,
+} from "../../../features/change-user-role";
 
 /**
  * Users Page Component
@@ -36,6 +42,13 @@ export default function UsersPage() {
     const [error, setError] = useState<string | null>(null);
     const [deletingUserId, setDeletingUserId] = useState<number | null>(null);
     const [visibleCount, setVisibleCount] = useState(10);
+    const [changingRoleUser, setChangingRoleUser] = useState<UserType | null>(
+        null,
+    );
+    const [isMobileRoleSheetOpen, setIsMobileRoleSheetOpen] = useState(false);
+    const [isDesktopRoleSheetOpen, setIsDesktopRoleSheetOpen] = useState(false);
+
+    const { user: currentUser } = useAuth();
 
     const { users, loading, error: usersError, refetch } = useUsers();
 
@@ -67,6 +80,23 @@ export default function UsersPage() {
         } finally {
             setDeletingUserId(null);
         }
+    };
+
+    const handleChangeRole = (user: UserType) => {
+        setChangingRoleUser(user);
+        // Only open the appropriate sheet based on screen size
+        const isMobile = window.innerWidth < 640; // sm breakpoint is 640px
+        if (isMobile) {
+            setIsMobileRoleSheetOpen(true);
+        } else {
+            setIsDesktopRoleSheetOpen(true);
+        }
+    };
+
+    const handleCloseRoleSheets = () => {
+        setChangingRoleUser(null);
+        setIsMobileRoleSheetOpen(false);
+        setIsDesktopRoleSheetOpen(false);
     };
 
     const handleLoadMore = () => {
@@ -204,6 +234,8 @@ export default function UsersPage() {
                             users={filteredUsers.slice(0, visibleCount)}
                             onDeleteUser={handleDeleteUser}
                             deletingUserId={deletingUserId}
+                            onChangeRole={handleChangeRole}
+                            currentUserId={currentUser?.id ?? null}
                         />
 
                         {/* Desktop Table View */}
@@ -212,6 +244,8 @@ export default function UsersPage() {
                                 users={filteredUsers.slice(0, visibleCount)}
                                 onDeleteUser={handleDeleteUser}
                                 deletingUserId={deletingUserId}
+                                onChangeRole={handleChangeRole}
+                                currentUserId={currentUser?.id ?? null}
                             />
                         </div>
 
@@ -255,6 +289,30 @@ export default function UsersPage() {
                     onClose={() => setIsDesktopSheetOpen(false)}
                     onUserAdded={refetch}
                 />
+            </div>
+
+            {/* Change User Role Sheet - Mobile Bottom Sheet */}
+            <div className="sm:hidden">
+                {changingRoleUser && (
+                    <MobileChangeUserRoleSheet
+                        isOpen={isMobileRoleSheetOpen}
+                        onClose={handleCloseRoleSheets}
+                        user={changingRoleUser}
+                        onSuccess={refetch}
+                    />
+                )}
+            </div>
+
+            {/* Change User Role Sheet - Desktop */}
+            <div className="hidden sm:block">
+                {changingRoleUser && (
+                    <ChangeUserRoleSheet
+                        isOpen={isDesktopRoleSheetOpen}
+                        onOpenChange={setIsDesktopRoleSheetOpen}
+                        user={changingRoleUser}
+                        onSuccess={refetch}
+                    />
+                )}
             </div>
         </div>
     );

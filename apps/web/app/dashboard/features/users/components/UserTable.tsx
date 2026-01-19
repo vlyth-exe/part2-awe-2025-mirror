@@ -31,6 +31,7 @@ import {
     Trash2,
     AlertTriangle,
     Loader2,
+    UserPen,
 } from "lucide-react";
 import type { User as UserType } from "@/lib/auth";
 import { USER_ROLE_LABELS } from "../constants/userTypes";
@@ -40,6 +41,8 @@ interface UserTableProps {
     users: UserType[];
     onDeleteUser?: (userId: number) => void;
     deletingUserId?: number | null;
+    onChangeRole?: (user: UserType) => void;
+    currentUserId?: number | null;
 }
 
 /**
@@ -50,6 +53,8 @@ export default function UserTable({
     users,
     onDeleteUser,
     deletingUserId,
+    onChangeRole,
+    currentUserId,
 }: UserTableProps) {
     const getRoleIcon = (role: UserRoleType) => {
         switch (role) {
@@ -152,78 +157,100 @@ export default function UserTable({
                                 </TableCell>
                                 <TableCell>
                                     {canDelete ? (
-                                        <AlertDialog>
-                                            <AlertDialogTrigger asChild>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    className="h-8 w-8 p-0 text-slate-500 hover:text-destructive hover:bg-destructive/10"
-                                                    disabled={isDeleting}
-                                                    aria-label="Delete user"
-                                                >
-                                                    {isDeleting ? (
-                                                        <Loader2 className="h-4 w-4 animate-spin" />
-                                                    ) : (
-                                                        <Trash2 className="h-4 w-4" />
-                                                    )}
-                                                </Button>
-                                            </AlertDialogTrigger>
-                                            <AlertDialogContent>
-                                                <AlertDialogHeader>
-                                                    <div className="flex flex-col sm:flex-row gap-3 sm:gap-3">
-                                                        <div className="flex justify-center sm:block">
-                                                            <div className="shrink-0 w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center">
-                                                                <AlertTriangle className="h-6 w-6 text-destructive" />
-                                                            </div>
-                                                        </div>
-                                                        <div className="flex flex-col gap-2 text-center sm:text-left">
-                                                            <AlertDialogTitle className="text-xl">
-                                                                Delete User
-                                                            </AlertDialogTitle>
-                                                            <AlertDialogDescription>
-                                                                Are you sure you
-                                                                want to delete{" "}
-                                                                <span className="font-semibold text-foreground">
-                                                                    {user.name ||
-                                                                        "this user"}
-                                                                </span>
-                                                                ? This action
-                                                                cannot be undone
-                                                                and will
-                                                                permanently
-                                                                remove this user
-                                                                account and all
-                                                                their data.
-                                                            </AlertDialogDescription>
-                                                        </div>
-                                                    </div>
-                                                </AlertDialogHeader>
-                                                <AlertDialogFooter>
-                                                    <AlertDialogCancel>
-                                                        Cancel
-                                                    </AlertDialogCancel>
-                                                    <AlertDialogAction
+                                        <div className="flex items-center gap-1">
+                                            {onChangeRole &&
+                                                currentUserId !== user.id && (
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        className="h-8 w-8 p-0 text-slate-500 hover:text-primary hover:bg-primary/10"
                                                         onClick={() =>
-                                                            onDeleteUser &&
-                                                            onDeleteUser(
-                                                                user.id,
-                                                            )
+                                                            onChangeRole(user)
                                                         }
+                                                        aria-label="Change user role"
+                                                    >
+                                                        <UserPen className="h-4 w-4" />
+                                                    </Button>
+                                                )}
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        className="h-8 w-8 p-0 text-slate-500 hover:text-destructive hover:bg-destructive/10"
                                                         disabled={isDeleting}
-                                                        className="bg-destructive hover:bg-destructive/90"
+                                                        aria-label="Delete user"
                                                     >
                                                         {isDeleting ? (
-                                                            <>
-                                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                                Deleting...
-                                                            </>
+                                                            <Loader2 className="h-4 w-4 animate-spin" />
                                                         ) : (
-                                                            "Delete User"
+                                                            <Trash2 className="h-4 w-4" />
                                                         )}
-                                                    </AlertDialogAction>
-                                                </AlertDialogFooter>
-                                            </AlertDialogContent>
-                                        </AlertDialog>
+                                                    </Button>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent>
+                                                    <AlertDialogHeader>
+                                                        <div className="flex flex-col sm:flex-row gap-3 sm:gap-3">
+                                                            <div className="flex justify-center sm:block">
+                                                                <div className="shrink-0 w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center">
+                                                                    <AlertTriangle className="h-6 w-6 text-destructive" />
+                                                                </div>
+                                                            </div>
+                                                            <div className="flex flex-col gap-2 text-center sm:text-left">
+                                                                <AlertDialogTitle className="text-xl">
+                                                                    Delete User
+                                                                </AlertDialogTitle>
+                                                                <AlertDialogDescription>
+                                                                    Are you sure
+                                                                    you want to
+                                                                    delete{" "}
+                                                                    <span className="font-semibold text-foreground">
+                                                                        {user.name ||
+                                                                            "this user"}
+                                                                    </span>
+                                                                    ? This
+                                                                    action
+                                                                    cannot be
+                                                                    undone and
+                                                                    will
+                                                                    permanently
+                                                                    remove this
+                                                                    user account
+                                                                    and all
+                                                                    their data.
+                                                                </AlertDialogDescription>
+                                                            </div>
+                                                        </div>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel>
+                                                            Cancel
+                                                        </AlertDialogCancel>
+                                                        <AlertDialogAction
+                                                            onClick={() =>
+                                                                onDeleteUser &&
+                                                                onDeleteUser(
+                                                                    user.id,
+                                                                )
+                                                            }
+                                                            disabled={
+                                                                isDeleting
+                                                            }
+                                                            className="bg-destructive hover:bg-destructive/90"
+                                                        >
+                                                            {isDeleting ? (
+                                                                <>
+                                                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                                    Deleting...
+                                                                </>
+                                                            ) : (
+                                                                "Delete User"
+                                                            )}
+                                                        </AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
+                                        </div>
                                     ) : (
                                         <span className="text-xs text-muted-foreground">
                                             N/A
