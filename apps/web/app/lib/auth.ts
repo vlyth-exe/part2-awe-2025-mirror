@@ -260,6 +260,30 @@ export const removeTeacher = async (
     return response.json();
 };
 
+export const removeStudent = async (
+    moduleId: number,
+    studentId: number,
+): Promise<{ message: string }> => {
+    const XSRF_TOKEN = await getCSRFToken();
+    const response = await fetch(
+        `${API_URL}/modules/${moduleId}/students/${studentId}`,
+        {
+            method: "DELETE",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json",
+                "X-XSRF-TOKEN": XSRF_TOKEN,
+            },
+        },
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to remove student");
+    }
+
+    return response.json();
+};
+
 export const getModuleStudents = async (
     moduleId: number,
 ): Promise<ModuleStudent[]> => {
