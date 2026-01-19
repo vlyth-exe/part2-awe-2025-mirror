@@ -8,3 +8,4 @@ export { default as StudentsPage } from "./StudentsPage";
 export { default as OverviewStatsCards } from "./OverviewStatsCards";
 export { default as TeacherRecentActivity } from "./TeacherRecentActivity";
 export { default as TeacherQuickActions } from "./TeacherQuickActions";
+export { default as TeacherModuleCard } from "./TeacherModuleCard";

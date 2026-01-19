@@ -93,7 +93,9 @@ export default function TeacherDashboard({ user }: TeacherDashboardProps) {
                             }
                         />
                     )}
-                    {currentSection === "modules" && <ModulesPage />}
+                    {currentSection === "modules" && (
+                        <ModulesPage teacherId={user.id} />
+                    )}
                     {currentSection === "students" && <StudentsPage />}
                 </div>
             </SidebarInset>
