@@ -18,6 +18,8 @@ import { ModuleMobileFilterSheet } from "../../../features/modules/components/Mo
 import {
     AssignTeacherSheet,
     MobileAssignTeacherSheet,
+    ViewStudentsSheet,
+    MobileViewStudentsSheet,
 } from "../../../features/modules/components";
 import { ContentOnlySkeleton } from "../../../components/ui/DashboardSkeleton";
 
@@ -44,6 +46,10 @@ export default function ModulesPage() {
         (typeof modules)[0] | null
     >(null);
     const [isMobile, setIsMobile] = useState(false);
+    const [isStudentsSheetOpen, setIsStudentsSheetOpen] = useState(false);
+    const [selectedModuleForStudents, setSelectedModuleForStudents] = useState<
+        (typeof modules)[0] | null
+    >(null);
 
     const { modules, loading, error: modulesError, refetch } = useModules();
 
@@ -104,6 +110,18 @@ export default function ModulesPage() {
     };
 
     const handleTeacherAssignmentSuccess = async () => {
+        await refetch();
+    };
+
+    const handleManageStudents = (moduleId: number) => {
+        const selectedModuleData = modules.find((m) => m.id === moduleId);
+        if (selectedModuleData) {
+            setSelectedModuleForStudents(selectedModuleData);
+            setIsStudentsSheetOpen(true);
+        }
+    };
+
+    const handleStudentRemovalSuccess = async () => {
         await refetch();
     };
 
@@ -287,6 +305,7 @@ export default function ModulesPage() {
                                             deletingModuleId === module.id
                                         }
                                         onManageTeachers={handleManageTeachers}
+                                        onViewStudents={handleManageStudents}
                                     />
                                 ))}
                         </div>
@@ -334,6 +353,27 @@ export default function ModulesPage() {
                         onOpenChange={setIsTeacherSheetOpen}
                         module={selectedModule}
                         onSuccess={handleTeacherAssignmentSuccess}
+                    />
+                </>
+            )}
+
+            {/* View Students Sheet */}
+            {selectedModuleForStudents && (
+                <>
+                    {/* Mobile Bottom Sheet */}
+                    <MobileViewStudentsSheet
+                        isOpen={isStudentsSheetOpen && isMobile}
+                        onClose={() => setIsStudentsSheetOpen(false)}
+                        module={selectedModuleForStudents}
+                        onSuccess={handleStudentRemovalSuccess}
+                    />
+
+                    {/* Desktop Side Sheet */}
+                    <ViewStudentsSheet
+                        isOpen={isStudentsSheetOpen && !isMobile}
+                        onOpenChange={setIsStudentsSheetOpen}
+                        module={selectedModuleForStudents}
+                        onSuccess={handleStudentRemovalSuccess}
                     />
                 </>
             )}

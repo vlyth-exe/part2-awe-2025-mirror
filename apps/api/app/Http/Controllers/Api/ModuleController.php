@@ -195,19 +195,53 @@ class ModuleController extends Controller
         ]);
     }
 
-    public function changeUserRole(Request $request, User $targetUser)
+    public function changeUserRole(Request $request, $userId)
     {
-        Gate::authorize("updateRole", [Auth::user(), $targetUser]);
+        $currentUser = Auth::user();
 
-        $validated = $request->validate([
-            "role_id" => "required|exists:user_roles,id",
-        ]);
+        // Find the target user by ID explicitly to avoid route model binding issues
+        $user = User::findOrFail($userId);
 
-        $targetUser->user_role_id = $validated["role_id"];
-        $targetUser->save();
+        try {
+            // Call policy directly instead of using Gate to avoid route parameter confusion
+            $policy = new \App\Policies\UserPolicy();
+            if (!$policy->updateRole($currentUser, $user)) {
+                throw new \Illuminate\Auth\Access\AuthorizationException(
+                    "You are not authorized to change this user's role.",
+                );
+            }
 
-        return response()->json([
-            "message" => "User role changed successfully",
-        ]);
+            $validated = $request->validate([
+                "role_id" => "required|exists:user_roles,id",
+            ]);
+
+            $user->user_role_id = $validated["role_id"];
+
+            if (!$user->save()) {
+                return response()->json(
+                    ["error" => "Failed to update user role"],
+                    500,
+                );
+            }
+
+            return response()->json([
+                "message" => "User role changed successfully",
+            ]);
+        } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
+            return response()->json(
+                [
+                    "error" =>
+                        "You are not authorized to change this user's role. Only admins can change roles, and you cannot change your own role.",
+                ],
+                403,
+            );
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(["error" => $e->getMessage()], 422);
+        } catch (\Exception $e) {
+            return response()->json(
+                ["error" => "An error occurred while changing user role."],
+                500,
+            );
+        }
     }
 }

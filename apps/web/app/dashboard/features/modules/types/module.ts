@@ -20,6 +20,8 @@ export interface ModuleCardProps {
     isDeleting?: boolean;
     /** Callback when manage teachers is clicked */
     onManageTeachers?: (id: number) => void;
+    /** Callback when view students is clicked */
+    onViewStudents?: (id: number) => void;
 }
 
 /**
