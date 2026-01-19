@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
     addUserSchema,
@@ -46,7 +46,7 @@ export default function AddUserForm({
         register,
         handleSubmit,
         formState: { errors, isSubmitting },
-        watch,
+        control,
         setValue,
         reset,
     } = useForm<AddUserFormData>({
@@ -66,12 +66,13 @@ export default function AddUserForm({
         reset: resetMagicLink,
     } = useMagicLink();
 
-    const selectedRole = watch("userRole");
+    const selectedRole = useWatch({ control, name: "userRole" });
+    const email = useWatch({ control, name: "email" });
 
     const handleFormSubmit = async (data: AddUserFormData) => {
         // If custom onSubmit is provided, use it
         if (onSubmit) {
-            await onSubmit(data);
+            onSubmit(data);
             return;
         }
 
@@ -157,7 +158,7 @@ export default function AddUserForm({
                                 </code>
                             </div>
                             <a
-                                href={`mailto:${watch("email")}?subject=Complete%20Your%20Account%20Setup&body=Hi%2C%0A%0APlease%20use%20the%20magic%20link%20below%20to%20set%20your%20password%20and%20complete%20your%20account%20setup%3A%0A%0A${encodeURIComponent(generatedLink)}%0A%0AThis%20link%20will%20expire%20in%2024%20hours.%0A%0AThanks!`}
+                                href={`mailto:${email}?subject=Complete%20Your%20Account%20Setup&body=Hi%2C%0A%0APlease%20use%20the%20magic%20link%20below%20to%20set%20your%20password%20and%20complete%20your%20account%20setup%3A%0A%0A${encodeURIComponent(generatedLink)}%0A%0AThis%20link%20will%20expire%20in%2024%20hours.%0A%0AThanks!`}
                                 className="inline-flex items-center gap-2 text-sm text-blue-700 hover:text-blue-800 hover:underline font-medium"
                             >
                                 <svg
@@ -174,7 +175,7 @@ export default function AddUserForm({
                                     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
                                     <polyline points="22,6 12,13 2,6" />
                                 </svg>
-                                Email link to {watch("email")}
+                                Email link to {email}
                             </a>
                         </div>
                     </AlertDescription>
@@ -276,7 +277,8 @@ export default function AddUserForm({
                     {selectedRole && (
                         <Alert className="border-slate-200 bg-slate-50 dark:bg-slate-900/20 dark:border-slate-800">
                             <AlertDescription className="text-slate-700 dark:text-slate-300">
-                                Role: {USER_ROLE_LABELS[selectedRole]}
+                                Role:{" "}
+                                {USER_ROLE_LABELS[selectedRole as UserRoleType]}
                             </AlertDescription>
                         </Alert>
                     )}
