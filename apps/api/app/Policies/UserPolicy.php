@@ -35,6 +35,14 @@ class UserPolicy
 
     public function updateRole(User $user, User $targetUser): bool
     {
-        return $user->isAdmin() && $user->id !== $targetUser->id;
+        if (!$user->isAdmin()) {
+            return false;
+        }
+
+        if ($user->id === $targetUser->id) {
+            return false;
+        }
+
+        return true;
     }
 }
