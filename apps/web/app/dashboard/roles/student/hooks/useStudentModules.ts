@@ -1,6 +1,21 @@
 import { useEffect, useState } from "react";
 import { getModules } from "@/lib/auth";
 
+// New function to fetch all student enrollments (including inactive modules)
+const getAllStudentEnrollments = async (studentId: number): Promise<any[]> => {
+    const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+    const response = await fetch(`${API_URL}/user/enrollments`, {
+        method: "GET",
+        credentials: "include",
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch student enrollments");
+    }
+
+    return response.json();
+};
+
 export interface StudentModule {
     id: number;
     module: string;
@@ -9,6 +24,21 @@ export interface StudentModule {
     completed_date: string | null;
     status: "enrolled" | "passed" | "failed";
 }
+
+// Add new API function to fetch all student enrollments including inactive modules
+const getAllStudentModules = async (): Promise<any[]> => {
+    const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+    const response = await fetch(`${API_URL}/user/enrollments`, {
+        method: "GET",
+        credentials: "include",
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch student enrollments");
+    }
+
+    return response.json();
+};
 
 interface UseStudentModulesReturn {
     currentModules: StudentModule[];
@@ -38,41 +68,33 @@ export const useStudentModules = (
                 setLoading(true);
                 setError(null);
 
+                // Fetch all enrollments including inactive modules
+                const enrollments = await getAllStudentEnrollments(studentId);
+
                 const modules = await getModules();
 
                 const current: StudentModule[] = [];
                 const completed: StudentModule[] = [];
 
-                modules.forEach((module) => {
-                    if (module.students && module.students.length > 0) {
-                        const studentEnrollment = module.students.find(
-                            (s) => s.id === studentId,
-                        );
+                enrollments.forEach((enrollment: any) => {
+                    const studentModule: StudentModule = {
+                        id: enrollment.module_id,
+                        module: enrollment.module_name,
+                        active: enrollment.module_active,
+                        enrolled_date: enrollment.enrolled_date,
+                        completed_date: enrollment.completed_date,
+                        status: enrollment.status.toLowerCase() as
+                            | "enrolled"
+                            | "passed"
+                            | "failed",
+                    };
 
-                        if (studentEnrollment) {
-                            const studentModule: StudentModule = {
-                                id: module.id,
-                                module: module.module,
-                                active: module.active,
-                                enrolled_date:
-                                    studentEnrollment.pivot.enrolled_date,
-                                completed_date:
-                                    studentEnrollment.pivot.completed_date,
-                                status: studentEnrollment.pivot.status.toLowerCase() as
-                                    | "enrolled"
-                                    | "passed"
-                                    | "failed",
-                            };
+                    const status = enrollment.status.toLowerCase();
 
-                            const status =
-                                studentEnrollment.pivot.status.toLowerCase();
-
-                            if (status === "passed" || status === "failed") {
-                                completed.push(studentModule);
-                            } else {
-                                current.push(studentModule);
-                            }
-                        }
+                    if (status === "passed" || status === "failed") {
+                        completed.push(studentModule);
+                    } else {
+                        current.push(studentModule);
                     }
                 });
 
@@ -97,41 +119,30 @@ export const useStudentModules = (
 
     const refetch = async () => {
         try {
-            const modules = await getModules();
+            const enrollments = await getAllStudentEnrollments(studentId);
 
             const current: StudentModule[] = [];
             const completed: StudentModule[] = [];
 
-            modules.forEach((module) => {
-                if (module.students && module.students.length > 0) {
-                    const studentEnrollment = module.students.find(
-                        (s) => s.id === studentId,
-                    );
+            enrollments.forEach((enrollment: any) => {
+                const studentModule: StudentModule = {
+                    id: enrollment.module_id,
+                    module: enrollment.module_name,
+                    active: enrollment.module_active,
+                    enrolled_date: enrollment.enrolled_date,
+                    completed_date: enrollment.completed_date,
+                    status: enrollment.status.toLowerCase() as
+                        | "enrolled"
+                        | "passed"
+                        | "failed",
+                };
 
-                    if (studentEnrollment) {
-                        const studentModule: StudentModule = {
-                            id: module.id,
-                            module: module.module,
-                            active: module.active,
-                            enrolled_date:
-                                studentEnrollment.pivot.enrolled_date,
-                            completed_date:
-                                studentEnrollment.pivot.completed_date,
-                            status: studentEnrollment.pivot.status.toLowerCase() as
-                                | "enrolled"
-                                | "passed"
-                                | "failed",
-                        };
+                const status = enrollment.status.toLowerCase();
 
-                        const status =
-                            studentEnrollment.pivot.status.toLowerCase();
-
-                        if (status === "passed" || status === "failed") {
-                            completed.push(studentModule);
-                        } else {
-                            current.push(studentModule);
-                        }
-                    }
+                if (status === "passed" || status === "failed") {
+                    completed.push(studentModule);
+                } else {
+                    current.push(studentModule);
                 }
             });
 

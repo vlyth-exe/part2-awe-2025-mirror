@@ -14,6 +14,7 @@ interface ActivityItem {
     icon: React.ComponentType<{ className?: string }>;
     iconColor: string;
     label: string;
+    active: boolean;
 }
 
 export default function StudentRecentActivity({
@@ -55,6 +56,7 @@ export default function StudentRecentActivity({
             iconColor:
                 "text-primary bg-primary/10 dark:text-primary dark:bg-primary/10",
             label: "Enrolled in",
+            active: mod.active,
         })),
         ...completedModules.map((mod) => ({
             type: mod.status as "passed" | "failed",
@@ -66,6 +68,7 @@ export default function StudentRecentActivity({
                     ? "text-green-600 bg-green-100 dark:text-green-400 dark:bg-green-900/20"
                     : "text-red-600 bg-red-100 dark:text-red-400 dark:bg-red-900/20",
             label: mod.status === "passed" ? "Passed" : "Failed",
+            active: mod.active,
         })),
     ];
 
@@ -131,12 +134,16 @@ export default function StudentRecentActivity({
                                                 ? "default"
                                                 : activity.type === "failed"
                                                   ? "destructive"
-                                                  : "secondary"
+                                                  : activity.active
+                                                    ? "default"
+                                                    : "secondary"
                                         }
                                         className="shrink-0"
                                     >
                                         {activity.type === "enrolled"
-                                            ? "Active"
+                                            ? activity.active
+                                                ? "Active"
+                                                : "Inactive"
                                             : activity.type
                                                   .charAt(0)
                                                   .toUpperCase() +

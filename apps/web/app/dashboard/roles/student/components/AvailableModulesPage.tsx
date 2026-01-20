@@ -5,7 +5,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { AlertCircle, Layers, Filter, Users, Check } from "lucide-react";
+import { AlertCircle, Layers, Users, Check } from "lucide-react";
 import { useAvailableModules } from "../hooks/useAvailableModules";
 import { useStudentModules } from "../hooks/useStudentModules";
 import { ModuleSearch } from "../../../../dashboard/features/modules/components/ModuleSearch";
@@ -53,6 +53,7 @@ export default function AvailableModulesPage({
         totalEnrolled,
         maxEnrollment,
         canEnroll,
+        completedModules,
         refetch: refetchStudentModules,
     } = useStudentModules(studentId);
 
@@ -100,10 +101,21 @@ export default function AvailableModulesPage({
         }
     };
 
-    // Filter modules based on search query
-    const filteredModules = availableModules.filter((module) =>
-        module.module.toLowerCase().includes(searchQuery.toLowerCase()),
-    );
+    // Filter modules based on search query and exclude completed modules
+    const filteredModules = availableModules.filter((module) => {
+        // Check if module matches search query
+        const matchesSearch = module.module
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase());
+
+        // Check if module is in completed modules list
+        const isCompleted = completedModules.some(
+            (completed) => completed.id === module.id,
+        );
+
+        // Include module if it matches search and is not completed
+        return matchesSearch && !isCompleted;
+    });
 
     // Clear enrollment error when search query changes
     useEffect(() => {
@@ -187,6 +199,80 @@ export default function AvailableModulesPage({
                     />
                 </div>
 
+                {/* Summary Statistics */}
+                {!loadingAvailable &&
+                    (() => {
+                        const nonCompletedModules = availableModules.filter(
+                            (module) =>
+                                !completedModules.some(
+                                    (completed) => completed.id === module.id,
+                                ),
+                        );
+                        return nonCompletedModules.length > 0;
+                    })() && (
+                        <Card>
+                            <CardContent className="pt-6">
+                                <div className="grid grid-cols-1 gap-4 md:grid-cols-3 text-center">
+                                    <div>
+                                        <p className="text-2xl font-bold text-primary">
+                                            {
+                                                availableModules.filter(
+                                                    (module) =>
+                                                        !completedModules.some(
+                                                            (completed) =>
+                                                                completed.id ===
+                                                                module.id,
+                                                        ),
+                                                ).length
+                                            }
+                                        </p>
+                                        <p className="text-sm text-muted-foreground">
+                                            Available Modules
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <p className="text-2xl font-bold text-primary">
+                                            {
+                                                availableModules.filter(
+                                                    (m) =>
+                                                        m.canEnroll &&
+                                                        m.studentsCount <
+                                                            m.maxStudents &&
+                                                        !completedModules.some(
+                                                            (completed) =>
+                                                                completed.id ===
+                                                                m.id,
+                                                        ),
+                                                ).length
+                                            }
+                                        </p>
+                                        <p className="text-sm text-muted-foreground">
+                                            Open for Enrollment
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <p className="text-2xl font-bold text-primary">
+                                            {
+                                                availableModules.filter(
+                                                    (m) =>
+                                                        m.enrolled &&
+                                                        !completedModules.some(
+                                                            (completed) =>
+                                                                completed.id ===
+                                                                m.id,
+                                                        ),
+                                                ).length
+                                            }
+                                        </p>
+                                        <p className="text-sm text-muted-foreground">
+                                            Already Enrolled
+                                        </p>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    )}
+
                 {/* Modules Grid or Loading/Empty State */}
                 {loadingAvailable ? (
                     <ContentOnlySkeleton />
@@ -207,7 +293,7 @@ export default function AvailableModulesPage({
                         </CardContent>
                     </Card>
                 ) : (
-                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                         {filteredModules.map((module) => (
                             <Card
                                 key={module.id}
@@ -221,7 +307,7 @@ export default function AvailableModulesPage({
                             >
                                 <CardHeader className="pb-3">
                                     <div className="flex items-start justify-between gap-2">
-                                        <h3 className="text-lg font-semibold line-clamp-2">
+                                        <h3 className="text-lg font-semibold break-words min-w-0 flex-1">
                                             {module.module}
                                         </h3>
                                         {module.enrolled && (
@@ -245,14 +331,14 @@ export default function AvailableModulesPage({
                                 <CardContent className="space-y-4">
                                     {/* Capacity Indicator */}
                                     <div className="space-y-2">
-                                        <div className="flex items-center justify-between text-sm">
+                                        <div className="flex items-center justify-between text-sm flex-wrap gap-2">
                                             <div className="flex items-center gap-2">
-                                                <Users className="h-4 w-4 text-muted-foreground" />
-                                                <span className="text-muted-foreground">
+                                                <Users className="h-4 w-4 text-muted-foreground shrink-0" />
+                                                <span className="text-muted-foreground whitespace-nowrap">
                                                     Enrollment
                                                 </span>
                                             </div>
-                                            <span className="font-medium">
+                                            <span className="font-medium whitespace-nowrap">
                                                 {module.studentsCount} /{" "}
                                                 {module.maxStudents}
                                             </span>
@@ -274,7 +360,7 @@ export default function AvailableModulesPage({
                                                 }}
                                             />
                                         </div>
-                                        <p className="text-xs text-muted-foreground">
+                                        <p className="text-xs text-muted-foreground break-words">
                                             {module.studentsCount >=
                                             module.maxStudents
                                                 ? "Module is full"
@@ -317,51 +403,6 @@ export default function AvailableModulesPage({
                             </Card>
                         ))}
                     </div>
-                )}
-
-                {/* Summary Statistics */}
-                {!loadingAvailable && availableModules.length > 0 && (
-                    <Card>
-                        <CardContent className="pt-6">
-                            <div className="grid gap-4 md:grid-cols-3 text-center">
-                                <div>
-                                    <p className="text-2xl font-bold text-primary">
-                                        {availableModules.length}
-                                    </p>
-                                    <p className="text-sm text-muted-foreground">
-                                        Available Modules
-                                    </p>
-                                </div>
-                                <div>
-                                    <p className="text-2xl font-bold text-primary">
-                                        {
-                                            availableModules.filter(
-                                                (m) =>
-                                                    m.canEnroll &&
-                                                    m.studentsCount <
-                                                        m.maxStudents,
-                                            ).length
-                                        }
-                                    </p>
-                                    <p className="text-sm text-muted-foreground">
-                                        Open for Enrollment
-                                    </p>
-                                </div>
-                                <div>
-                                    <p className="text-2xl font-bold text-primary">
-                                        {
-                                            availableModules.filter(
-                                                (m) => m.enrolled,
-                                            ).length
-                                        }
-                                    </p>
-                                    <p className="text-sm text-muted-foreground">
-                                        Already Enrolled
-                                    </p>
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
                 )}
             </div>
 

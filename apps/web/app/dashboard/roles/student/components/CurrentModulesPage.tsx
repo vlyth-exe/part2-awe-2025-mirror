@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle, BookOpen, Calendar, Loader2 } from "lucide-react";
+import { AlertCircle, BookOpen, Calendar } from "lucide-react";
 import { useStudentModules } from "../hooks/useStudentModules";
 import StudentModuleCard from "./StudentModuleCard";
 import { ContentOnlySkeleton } from "../../../components/ui/DashboardSkeleton";
@@ -35,19 +35,7 @@ export default function CurrentModulesPage({
         error: modulesError,
         totalEnrolled,
         maxEnrollment,
-        canEnroll,
-        refetch,
     } = useStudentModules(studentId);
-
-    const formatDate = (dateString: string | null) => {
-        if (!dateString) return "Not available";
-        const date = new Date(dateString);
-        return date.toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-        });
-    };
 
     return (
         <div>
@@ -80,7 +68,7 @@ export default function CurrentModulesPage({
                                     totalEnrolled >= maxEnrollment
                                         ? "bg-destructive"
                                         : totalEnrolled >= maxEnrollment * 0.75
-                                          ? "bg-primary/70"
+                                          ? "bg-primary/10"
                                           : "bg-primary"
                                 }`}
                             >
@@ -144,7 +132,7 @@ export default function CurrentModulesPage({
                         </CardContent>
                     </Card>
                 ) : (
-                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                         {currentModules.map((module) => (
                             <StudentModuleCard
                                 key={module.id}
@@ -164,7 +152,7 @@ export default function CurrentModulesPage({
                             </h3>
                         </CardHeader>
                         <CardContent>
-                            <div className="grid gap-4 md:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                                 <div className="flex items-start gap-3">
                                     <div className="rounded-full bg-primary/10 p-2 dark:bg-primary/10">
                                         <BookOpen className="h-4 w-4 text-primary" />

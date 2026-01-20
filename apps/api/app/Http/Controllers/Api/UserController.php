@@ -16,6 +16,11 @@ class UserController extends Controller
         return UserResource::collection(User::all());
     }
 
+    public function show(User $user)
+    {
+        return new UserResource($user);
+    }
+
     public function generateMagicLink(Request $request)
     {
         // Validate request - only admins can generate magic links

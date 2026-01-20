@@ -30,16 +30,16 @@ export default function StudentModuleCard({
             case "passed":
                 return {
                     icon: CheckCircle,
-                    color: "text-green-600",
-                    bgColor: "bg-green-100 dark:bg-green-900/20",
+                    color: "text-primary",
+                    bgColor: "bg-primary/10 dark:bg-primary/10",
                     badgeVariant: "default" as const,
                     label: "Passed",
                 };
             case "failed":
                 return {
                     icon: XCircle,
-                    color: "text-red-600",
-                    bgColor: "bg-red-100 dark:bg-red-900/20",
+                    color: "text-primary/70",
+                    bgColor: "bg-primary/5 dark:bg-primary/5",
                     badgeVariant: "destructive" as const,
                     label: "Failed",
                 };
@@ -61,15 +61,22 @@ export default function StudentModuleCard({
         <Card className="hover:shadow-md transition-shadow">
             <CardHeader className="pb-3">
                 <div className="flex items-start justify-between gap-2">
-                    <CardTitle className="text-lg line-clamp-2">
+                    <CardTitle className="text-lg break-words min-w-0">
                         {module.module}
                     </CardTitle>
-                    <Badge
-                        variant={statusConfig.badgeVariant}
-                        className="shrink-0"
-                    >
-                        {statusConfig.label}
-                    </Badge>
+                    <div className="flex gap-2 shrink-0">
+                        {!module.active && (
+                            <Badge variant="secondary" className="shrink-0">
+                                Unavailable
+                            </Badge>
+                        )}
+                        <Badge
+                            variant={statusConfig.badgeVariant}
+                            className="shrink-0"
+                        >
+                            {statusConfig.label}
+                        </Badge>
+                    </div>
                 </div>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -82,13 +89,13 @@ export default function StudentModuleCard({
                             className={`h-4 w-4 ${statusConfig.color}`}
                         />
                     </div>
-                    <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium">
+                    <div className="flex-1 min-w-0 overflow-hidden">
+                        <p className="text-sm font-medium break-words">
                             {module.status === "enrolled"
                                 ? "Currently Enrolled"
                                 : "Completed"}
                         </p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs text-muted-foreground break-words">
                             {module.status === "enrolled"
                                 ? "Work on your module activities"
                                 : module.status === "passed"
@@ -99,22 +106,22 @@ export default function StudentModuleCard({
                 </div>
 
                 {/* Enrollment Date */}
-                <div className="flex items-center gap-2 text-sm">
-                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                <div className="flex items-center gap-2 text-sm flex-wrap">
+                    <Calendar className="h-4 w-4 text-muted-foreground shrink-0" />
                     <span className="text-muted-foreground">Enrolled:</span>
-                    <span className="font-medium">
+                    <span className="font-medium break-words">
                         {formatDate(module.enrolled_date)}
                     </span>
                 </div>
 
                 {/* Completion Date (if completed) */}
                 {module.status !== "enrolled" && (
-                    <div className="flex items-center gap-2 text-sm">
-                        <Clock className="h-4 w-4 text-muted-foreground" />
+                    <div className="flex items-center gap-2 text-sm flex-wrap">
+                        <Clock className="h-4 w-4 text-muted-foreground shrink-0" />
                         <span className="text-muted-foreground">
                             Completed:
                         </span>
-                        <span className="font-medium">
+                        <span className="font-medium break-words">
                             {formatDate(module.completed_date)}
                         </span>
                     </div>

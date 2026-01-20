@@ -64,12 +64,28 @@ const RecentActivityItem = React.memo(
                             <p className="text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 line-clamp-1 sm:line-clamp-none">
                                 {activity.description}
                             </p>
-                            <Badge
-                                variant={config.variant}
-                                className="text-[10px] font-medium px-2 py-0.5 h-5 shrink-0"
-                            >
-                                {config.label}
-                            </Badge>
+                            <div className="flex items-center gap-1 sm:gap-2 flex-wrap">
+                                <Badge
+                                    variant={config.variant}
+                                    className="text-[10px] font-medium px-2 py-0.5 h-5 shrink-0"
+                                >
+                                    {config.label}
+                                </Badge>
+                                {activity.moduleActive !== undefined && (
+                                    <Badge
+                                        variant={
+                                            activity.moduleActive
+                                                ? "default"
+                                                : "secondary"
+                                        }
+                                        className="text-[10px] font-medium px-2 py-0.5 h-5 shrink-0"
+                                    >
+                                        {activity.moduleActive
+                                            ? "Active"
+                                            : "Inactive"}
+                                    </Badge>
+                                )}
+                            </div>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-1 sm:gap-2 text-[10px] sm:text-xs text-slate-500">

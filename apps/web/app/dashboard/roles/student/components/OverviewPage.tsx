@@ -6,7 +6,9 @@ interface OverviewPageProps {
     /** The student's user ID */
     studentId: number;
     /** Optional handler to change the current dashboard section */
-    onSectionChange?: (section: "overview" | "current" | "available" | "completed") => void;
+    onSectionChange?: (
+        section: "overview" | "current" | "available" | "completed",
+    ) => void;
 }
 
 export default function OverviewPage({
@@ -16,7 +18,7 @@ export default function OverviewPage({
     return (
         <div className="m-3">
             <OverviewStatsCards studentId={studentId} />
-            <div className="mt-3 grid gap-4 md:grid-cols-2">
+            <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
                 <StudentQuickActions onSectionChange={onSectionChange} />
                 <StudentRecentActivity studentId={studentId} />
             </div>

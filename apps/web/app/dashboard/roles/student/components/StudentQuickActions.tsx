@@ -49,21 +49,27 @@ export default function StudentQuickActions({
                             <Button
                                 key={action.id}
                                 variant="ghost"
-                                className="w-full justify-start h-auto py-4 px-4 hover:bg-accent"
+                                className="w-full justify-start h-auto py-4 px-4 hover:bg-accent whitespace-normal"
                                 onClick={() =>
-                                    onSectionChange?.(action.id as any)
+                                    onSectionChange?.(
+                                        action.id as
+                                            | "overview"
+                                            | "current"
+                                            | "available"
+                                            | "completed",
+                                    )
                                 }
                             >
                                 <div
-                                    className={`mr-4 rounded-full p-2 ${action.color}`}
+                                    className={`mr-4 rounded-full p-2 shrink-0 ${action.color}`}
                                 >
                                     <Icon className="h-5 w-5" />
                                 </div>
-                                <div className="text-left">
-                                    <div className="font-semibold">
+                                <div className="text-left flex-1 min-w-0">
+                                    <div className="font-semibold break-words">
                                         {action.label}
                                     </div>
-                                    <div className="text-sm text-muted-foreground">
+                                    <div className="text-sm text-muted-foreground break-words">
                                         {action.description}
                                     </div>
                                 </div>

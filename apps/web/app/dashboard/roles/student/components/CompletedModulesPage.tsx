@@ -75,14 +75,14 @@ export default function CompletedModulesPage({
                 return {
                     label: "Passed Only",
                     icon: Trophy,
-                    color: "text-green-600 bg-green-100 dark:bg-green-900/20",
+                    color: "text-primary bg-primary/10 dark:bg-primary/10",
                     count: totalPassed,
                 };
             case "failed":
                 return {
                     label: "Failed Only",
                     icon: Award,
-                    color: "text-red-600 bg-red-100 dark:bg-red-900/20",
+                    color: "text-primary/70 bg-primary/5 dark:bg-primary/5",
                     count: totalFailed,
                 };
             default:
@@ -191,7 +191,7 @@ export default function CompletedModulesPage({
 
                 {/* Summary Statistics Cards */}
                 {!loading && totalCompleted > 0 && (
-                    <div className="grid gap-4 md:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                         <Card>
                             <CardHeader className="pb-3">
                                 <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -200,8 +200,8 @@ export default function CompletedModulesPage({
                             </CardHeader>
                             <CardContent>
                                 <div className="flex items-center gap-3">
-                                    <div className="rounded-full bg-blue-100 p-2 dark:bg-blue-900/20">
-                                        <History className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                                    <div className="rounded-full bg-primary/10 p-2 dark:bg-primary/10">
+                                        <History className="h-5 w-5 text-primary dark:text-primary" />
                                     </div>
                                     <p className="text-3xl font-bold">
                                         {totalCompleted}
@@ -218,8 +218,8 @@ export default function CompletedModulesPage({
                             </CardHeader>
                             <CardContent>
                                 <div className="flex items-center gap-3">
-                                    <div className="rounded-full bg-green-100 p-2 dark:bg-green-900/20">
-                                        <BarChart3 className="h-5 w-5 text-green-600 dark:text-green-400" />
+                                    <div className="rounded-full bg-primary/10 p-2 dark:bg-primary/10">
+                                        <BarChart3 className="h-5 w-5 text-primary dark:text-primary" />
                                     </div>
                                     <p className="text-3xl font-bold">
                                         {passRate}%
@@ -236,8 +236,8 @@ export default function CompletedModulesPage({
                             </CardHeader>
                             <CardContent>
                                 <div className="flex items-center gap-3">
-                                    <div className="rounded-full bg-purple-100 p-2 dark:bg-purple-900/20">
-                                        <Trophy className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                                    <div className="rounded-full bg-primary/10 p-2 dark:bg-primary/10">
+                                        <Trophy className="h-5 w-5 text-primary dark:text-primary" />
                                     </div>
                                     <p className="text-3xl font-bold">
                                         {currentModules.length} /{" "}
@@ -259,8 +259,8 @@ export default function CompletedModulesPage({
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
-                                        <div className="rounded-full bg-green-100 p-2 dark:bg-green-900/20">
-                                            <Trophy className="h-4 w-4 text-green-600 dark:text-green-400" />
+                                        <div className="rounded-full bg-primary/10 p-2 dark:bg-primary/10">
+                                            <Trophy className="h-4 w-4 text-primary dark:text-primary" />
                                         </div>
                                         <span className="text-sm font-medium">
                                             Passed Modules
@@ -268,34 +268,34 @@ export default function CompletedModulesPage({
                                     </div>
                                     <Badge
                                         variant="default"
-                                        className="bg-green-600"
+                                        className="bg-primary"
                                     >
                                         {totalPassed} / {totalCompleted}
                                     </Badge>
                                 </div>
                                 <div className="h-2 w-full bg-secondary rounded-full overflow-hidden">
                                     <div
-                                        className="h-full bg-green-500 rounded-full transition-all"
+                                        className="h-full bg-primary rounded-full transition-all"
                                         style={{ width: `${passRate}%` }}
                                     />
                                 </div>
 
                                 <div className="flex items-center justify-between mt-4">
                                     <div className="flex items-center gap-2">
-                                        <div className="rounded-full bg-red-100 p-2 dark:bg-red-900/20">
-                                            <Award className="h-4 w-4 text-red-600 dark:text-red-400" />
+                                        <div className="rounded-full bg-primary/10 p-2 dark:bg-primary/10">
+                                            <Award className="h-4 w-4 text-primary/70 dark:text-primary/70" />
                                         </div>
                                         <span className="text-sm font-medium">
                                             Failed Modules
                                         </span>
                                     </div>
-                                    <Badge variant="destructive">
+                                    <Badge variant="secondary">
                                         {totalFailed} / {totalCompleted}
                                     </Badge>
                                 </div>
                                 <div className="h-2 w-full bg-secondary rounded-full overflow-hidden">
                                     <div
-                                        className="h-full bg-red-500 rounded-full transition-all"
+                                        className="h-full bg-primary/50 rounded-full transition-all"
                                         style={{
                                             width: `${totalCompleted > 0 ? (totalFailed / totalCompleted) * 100 : 0}%`,
                                         }}
@@ -326,7 +326,7 @@ export default function CompletedModulesPage({
                         </CardContent>
                     </Card>
                 ) : (
-                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                         {filteredModules.map((module) => (
                             <StudentModuleCard
                                 key={module.id}
