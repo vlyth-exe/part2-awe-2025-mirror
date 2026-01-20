@@ -1,0 +1,106 @@
+# Git
+.git
+.gitignore
+.gitattributes
+.github
+
+# IDE and Editor files
+.vscode
+.idea
+.vscode
+.vs
+.zed
+.editorconfig
+*.swp
+*.swo
+*~
+
+# Environment files
+.env
+.env.*
+!.env.docker
+!.env.example
+
+# Dependencies
+**/node_modules
+**/vendor
+**/bower_components
+
+# Build outputs
+**/dist
+**/build
+**/out
+**/public/build
+**/public/hot
+**/.next
+**/coverage
+**/.nyc_output
+
+# Logs
+**/*.log
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+**/pnpm-debug.log*
+**/storage/logs
+**/storage/pail
+
+# Testing
+**/.phpunit.result.cache
+**/.phpunit.cache
+**/tests
+**/coverage
+
+# Documentation
+README.md
+DOCKER_README.md
+CHANGELOG.md
+CONTRIBUTING.md
+LICENSE
+*.md
+
+# OS files
+.DS_Store
+Thumbs.db
+*.desktop
+
+# Backup files
+*.backup
+*.bak
+*.tmp
+*.temp
+
+# Cache directories
+.cache
+.parcel-cache
+.next
+.nuxt
+.vuepress/dist
+.serverless
+.fusebox
+.dynamodb
+.vercel
+.netlify
+
+# Misc
+devcontainer
+ai_usage
+*.lock
+package-lock.json
+composer.lock
+
+# Docker files (don't copy Docker files into Docker image)
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# CI/CD
+.circleci
+.gitlab-ci.yml
+.travis.yml
+Jenkinsfile
+
+# Temporary development files
+dev
+.dev
+.devcontainer

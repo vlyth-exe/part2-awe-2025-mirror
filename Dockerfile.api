@@ -1,0 +1,73 @@
+# Use official PHP 8.3 image with Apache
+FROM php:8.3-apache
+
+# Set working directory
+WORKDIR /var/www/html
+
+# Install system dependencies and PHP extensions
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    libpng-dev \
+    libjpeg-dev \
+    libonig-dev \
+    libxml2-dev \
+    libzip-dev \
+    libfreetype6-dev \
+    zip \
+    unzip \
+    nodejs \
+    npm \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install PHP extensions
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j$(nproc) \
+    pdo \
+    pdo_mysql \
+    mbstring \
+    exif \
+    pcntl \
+    bcmath \
+    gd \
+    zip
+
+# Install Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# Enable Apache modules
+RUN a2enmod rewrite
+
+# Copy Laravel application
+COPY apps/api /var/www/html/apps/api
+
+# Set working directory to Laravel app
+WORKDIR /var/www/html/apps/api
+
+# Install PHP dependencies
+RUN composer install --no-scripts --no-autoloader --optimize-autoloader
+
+# Install Node dependencies
+RUN npm install
+
+# Copy existing .env file if it exists, otherwise create from example
+RUN if [ -f .env ]; then \
+    echo "Using existing .env file"; \
+    else \
+    cp .env.example .env 2>/dev/null || echo "APP_NAME=Laravel" > .env; \
+    fi
+
+# Set permissions for storage and cache directories
+RUN chown -R www-data:www-data /var/www/html/apps/api \
+    && chmod -R 775 /var/www/html/apps/api/storage \
+    && chmod -R 775 /var/www/html/apps/api/bootstrap/cache
+
+# Generate autoload files
+RUN composer dump-autoload --optimize
+
+# Expose port 8000
+EXPOSE 8000
+
+# Start PHP built-in server (development mode)
+CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]

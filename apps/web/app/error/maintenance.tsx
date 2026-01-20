@@ -1,3 +1,4 @@
+"use Client";
 import ErrorPage from "@/components/ErrorPage";
 import React from "react";
 
