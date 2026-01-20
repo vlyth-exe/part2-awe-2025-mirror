@@ -8,7 +8,6 @@ export type {
     StudentFilters,
     StudentsPageProps,
     StudentListProps,
-    StudentCardProps,
     StudentFiltersProps,
     StudentRowProps,
     GradeStudentDialogProps,
@@ -31,7 +30,6 @@ export { useStudents, useStudentFilters } from "./hooks";
 
 export {
     StudentFilters as StudentFilterControls,
-    StudentCard,
     StudentTable,
     StudentsStats,
     StudentsEmptyState,

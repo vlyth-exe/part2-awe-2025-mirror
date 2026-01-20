@@ -90,6 +90,7 @@ export interface StudentListProps {
 
 /**
  * Props for StudentCard component
+ * @deprecated Card view has been removed in favor of table view only
  */
 export interface StudentCardProps {
     /** Student data to display */

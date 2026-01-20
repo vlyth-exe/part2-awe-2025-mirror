@@ -63,8 +63,14 @@ export default function StudentTable({
     // Auto-expand first student on mobile for better UX
     const hasAutoExpanded = React.useRef(false);
     useEffect(() => {
+        if (!isMobile) {
+            // Reset when switching to desktop
+            hasAutoExpanded.current = false;
+            return;
+        }
+
+        // Only auto-expand once when switching to mobile
         if (
-            isMobile &&
             !hasAutoExpanded.current &&
             students.length > 0 &&
             expandedStudentId === null
@@ -72,7 +78,8 @@ export default function StudentTable({
             setExpandedStudentId(students[0].id);
             hasAutoExpanded.current = true;
         }
-    }, [isMobile, students.length, expandedStudentId]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isMobile]);
 
     const toggleExpand = (studentId: number) => {
         setExpandedStudentId(
@@ -208,12 +215,21 @@ export default function StudentTable({
                                                 </div>
 
                                                 {canGrade &&
-                                                    module.status ===
-                                                        "enrolled" && (
+                                                    (module.status ===
+                                                        "enrolled" ||
+                                                        module.status ===
+                                                            "passed" ||
+                                                        module.status ===
+                                                            "failed") && (
                                                         <div className="flex gap-2 mt-3">
                                                             <Button
                                                                 size="sm"
-                                                                variant="outline"
+                                                                variant={
+                                                                    module.grade ===
+                                                                    "passed"
+                                                                        ? "default"
+                                                                        : "outline"
+                                                                }
                                                                 onClick={() =>
                                                                     handleGrade(
                                                                         "passed",
@@ -226,7 +242,12 @@ export default function StudentTable({
                                                                     gradingModuleId ===
                                                                         module.id
                                                                 }
-                                                                className="flex-1 hover:bg-green-50 hover:text-green-700 hover:border-green-300"
+                                                                className={`flex-1 ${
+                                                                    module.grade ===
+                                                                    "passed"
+                                                                        ? "bg-green-600 hover:bg-green-700"
+                                                                        : "hover:bg-green-50 hover:text-green-700 hover:border-green-300"
+                                                                }`}
                                                             >
                                                                 {isGrading &&
                                                                 gradingModuleId ===
@@ -235,11 +256,19 @@ export default function StudentTable({
                                                                 ) : (
                                                                     <Check className="h-4 w-4 mr-2" />
                                                                 )}
-                                                                Pass
+                                                                {module.grade ===
+                                                                "passed"
+                                                                    ? "Passed"
+                                                                    : "Pass"}
                                                             </Button>
                                                             <Button
                                                                 size="sm"
-                                                                variant="outline"
+                                                                variant={
+                                                                    module.grade ===
+                                                                    "failed"
+                                                                        ? "default"
+                                                                        : "outline"
+                                                                }
                                                                 onClick={() =>
                                                                     handleGrade(
                                                                         "failed",
@@ -252,7 +281,12 @@ export default function StudentTable({
                                                                     gradingModuleId ===
                                                                         module.id
                                                                 }
-                                                                className="flex-1 hover:bg-red-50 hover:text-red-700 hover:border-red-300"
+                                                                className={`flex-1 ${
+                                                                    module.grade ===
+                                                                    "failed"
+                                                                        ? "bg-red-600 hover:bg-red-700"
+                                                                        : "hover:bg-red-50 hover:text-red-700 hover:border-red-300"
+                                                                }`}
                                                             >
                                                                 {isGrading &&
                                                                 gradingModuleId ===
@@ -261,7 +295,10 @@ export default function StudentTable({
                                                                 ) : (
                                                                     <X className="h-4 w-4 mr-2" />
                                                                 )}
-                                                                Fail
+                                                                {module.grade ===
+                                                                "failed"
+                                                                    ? "Failed"
+                                                                    : "Fail"}
                                                             </Button>
                                                         </div>
                                                     )}
@@ -381,7 +418,7 @@ export default function StudentTable({
                                                     Enrolled Modules
                                                 </h4>
                                                 {student.modules.length > 0 ? (
-                                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                                    <div className="space-y-3">
                                                         {student.modules.map(
                                                             (module) => (
                                                                 <div
@@ -409,12 +446,21 @@ export default function StudentTable({
                                                                     </div>
 
                                                                     {canGrade &&
-                                                                        module.status ===
-                                                                            "enrolled" && (
+                                                                        (module.status ===
+                                                                            "enrolled" ||
+                                                                            module.status ===
+                                                                                "passed" ||
+                                                                            module.status ===
+                                                                                "failed") && (
                                                                             <div className="flex gap-2">
                                                                                 <Button
                                                                                     size="sm"
-                                                                                    variant="outline"
+                                                                                    variant={
+                                                                                        module.grade ===
+                                                                                        "passed"
+                                                                                            ? "default"
+                                                                                            : "outline"
+                                                                                    }
                                                                                     onClick={() =>
                                                                                         handleGrade(
                                                                                             "passed",
@@ -427,7 +473,12 @@ export default function StudentTable({
                                                                                         gradingModuleId ===
                                                                                             module.id
                                                                                     }
-                                                                                    className="flex-1 hover:bg-green-50 hover:text-green-700 hover:border-green-300"
+                                                                                    className={`flex-1 ${
+                                                                                        module.grade ===
+                                                                                        "passed"
+                                                                                            ? "bg-green-600 hover:bg-green-700"
+                                                                                            : "hover:bg-green-50 hover:text-green-700 hover:border-green-300"
+                                                                                    }`}
                                                                                 >
                                                                                     {isGrading &&
                                                                                     gradingModuleId ===
@@ -436,11 +487,19 @@ export default function StudentTable({
                                                                                     ) : (
                                                                                         <Check className="h-4 w-4 mr-2" />
                                                                                     )}
-                                                                                    Pass
+                                                                                    {module.grade ===
+                                                                                    "passed"
+                                                                                        ? "Passed"
+                                                                                        : "Pass"}
                                                                                 </Button>
                                                                                 <Button
                                                                                     size="sm"
-                                                                                    variant="outline"
+                                                                                    variant={
+                                                                                        module.grade ===
+                                                                                        "failed"
+                                                                                            ? "default"
+                                                                                            : "outline"
+                                                                                    }
                                                                                     onClick={() =>
                                                                                         handleGrade(
                                                                                             "failed",
@@ -453,7 +512,12 @@ export default function StudentTable({
                                                                                         gradingModuleId ===
                                                                                             module.id
                                                                                     }
-                                                                                    className="flex-1 hover:bg-red-50 hover:text-red-700 hover:border-red-300"
+                                                                                    className={`flex-1 ${
+                                                                                        module.grade ===
+                                                                                        "failed"
+                                                                                            ? "bg-red-600 hover:bg-red-700"
+                                                                                            : "hover:bg-red-50 hover:text-red-700 hover:border-red-300"
+                                                                                    }`}
                                                                                 >
                                                                                     {isGrading &&
                                                                                     gradingModuleId ===
@@ -462,7 +526,10 @@ export default function StudentTable({
                                                                                     ) : (
                                                                                         <X className="h-4 w-4 mr-2" />
                                                                                     )}
-                                                                                    Fail
+                                                                                    {module.grade ===
+                                                                                    "failed"
+                                                                                        ? "Failed"
+                                                                                        : "Fail"}
                                                                                 </Button>
                                                                             </div>
                                                                         )}
