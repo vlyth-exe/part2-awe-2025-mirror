@@ -1,176 +1,186 @@
-version: '3.8'
+version: "3.8"
 
 services:
-  # MySQL Database Service
-  mysql:
-    image: mysql:8.0
-    container_name: ${APP_NAME:-laravel}-mysql
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
-      MYSQL_DATABASE: ${DB_DATABASE:-laravel}
-      MYSQL_USER: ${DB_USERNAME:-laravel}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
-    ports:
-      - "${DB_PORT:-3306}:3306"
-    volumes:
-      - mysql_data:/var/lib/mysql
-    networks:
-      - laravel
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-root}"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
+    # MySQL Database Service
+    mysql:
+        image: mysql:8.0
+        container_name: ${APP_NAME:-laravel}-mysql
+        restart: unless-stopped
+        environment:
+            MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+            MYSQL_DATABASE: ${DB_DATABASE:-laravel}
+            MYSQL_USER: ${DB_USERNAME:-laravel}
+            MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+        ports:
+            - "${DB_PORT:-3306}:3306"
+        volumes:
+            - mysql_data:/var/lib/mysql
+        networks:
+            - laravel
+        healthcheck:
+            test:
+                [
+                    "CMD",
+                    "mysqladmin",
+                    "ping",
+                    "-h",
+                    "localhost",
+                    "-u",
+                    "root",
+                    "-p${DB_ROOT_PASSWORD:-root}",
+                ]
+            interval: 10s
+            timeout: 5s
+            retries: 3
 
-  # Laravel API Service
-  api:
-    build:
-      context: .
-      dockerfile: Dockerfile.api
-    container_name: ${APP_NAME:-laravel}-api
-    restart: unless-stopped
-    working_dir: /var/www/html/apps/api
-    ports:
-      - "${API_PORT:-8000}:8000"
-    volumes:
-      - ./apps/api:/var/www/html/apps/api
-      - ./apps/api/vendor:/var/www/html/apps/api/vendor
-      - ./apps/api/storage:/var/www/html/apps/api/storage
-    environment:
-      APP_NAME: ${APP_NAME:-Laravel}
-      APP_ENV: ${APP_ENV:-local}
-      APP_KEY: ${APP_KEY}
-      APP_DEBUG: ${APP_DEBUG:-true}
-      APP_URL: ${APP_URL:-http://localhost:8000}
+    # Laravel API Service
+    api:
+        build:
+            context: .
+            dockerfile: Dockerfile.api
+        container_name: ${APP_NAME:-laravel}-api
+        restart: unless-stopped
+        working_dir: /var/www/html/apps/api
+        ports:
+            - "${API_PORT:-8000}:8000"
+        volumes:
+            - ./apps/api:/var/www/html/apps/api
+            - ./apps/api/vendor:/var/www/html/apps/api/vendor
+            - ./apps/api/storage:/var/www/html/apps/api/storage
+        environment:
+            APP_NAME: ${APP_NAME:-Laravel}
+            APP_ENV: ${APP_ENV:-local}
+            APP_KEY: ${APP_KEY}
+            APP_DEBUG: ${APP_DEBUG:-true}
+            APP_URL: ${APP_URL:-http://localhost:8000}
 
-      DB_CONNECTION: mysql
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_DATABASE: ${DB_DATABASE:-laravel}
-      DB_USERNAME: ${DB_USERNAME:-laravel}
-      DB_PASSWORD: ${DB_PASSWORD:-secret}
+            DB_CONNECTION: mysql
+            DB_HOST: mysql
+            DB_PORT: 3306
+            DB_DATABASE: ${DB_DATABASE:-laravel}
+            DB_USERNAME: ${DB_USERNAME:-laravel}
+            DB_PASSWORD: ${DB_PASSWORD:-secret}
 
-      CACHE_DRIVER: redis
-      SESSION_DRIVER: redis
-      QUEUE_CONNECTION: redis
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
+            CACHE_DRIVER: redis
+            SESSION_DRIVER: redis
+            QUEUE_CONNECTION: redis
+            REDIS_HOST: redis
+            REDIS_PORT: 6379
 
-      BROADCAST_DRIVER: redis
-    depends_on:
-      mysql:
-        condition: service_healthy
-      redis:
-        condition: service_started
-    networks:
-      - laravel
-    command: php artisan serve --host=0.0.0.0 --port=8000
+            BROADCAST_DRIVER: redis
+        depends_on:
+            mysql:
+                condition: service_healthy
+            redis:
+                condition: service_started
+        networks:
+            - laravel
+        command: php artisan serve --host=0.0.0.0 --port=8000
 
-  # Next.js Web Service
-  web:
-    build:
-      context: .
-      dockerfile: Dockerfile.web
-    container_name: ${APP_NAME:-laravel}-web
-    restart: unless-stopped
-    working_dir: /app
-    ports:
-      - "${WEB_PORT:-3000}:3000"
-    volumes:
-      - ./apps/web:/app
-      - /app/node_modules
-      - /app/.next
-    environment:
-      NODE_ENV: ${NODE_ENV:-development}
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
-      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
-    depends_on:
-      - api
-    networks:
-      - laravel
-    command: npm run dev
+    # Next.js Web Service
+    web:
+        build:
+            context: .
+            dockerfile: Dockerfile.web
+        container_name: ${APP_NAME:-laravel}-web
+        restart: unless-stopped
+        working_dir: /app
+        ports:
+            - "${WEB_PORT:-3000}:3001"
+        volumes:
+            - ./apps/web:/app
+            - /app/node_modules
+            - /app/.next
+        environment:
+            NODE_ENV: ${NODE_ENV:-development}
+            NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+            NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+        depends_on:
+            - api
+        networks:
+            - laravel
+        command: npm run dev
 
-  # Redis Service
-  redis:
-    image: redis:7-alpine
-    container_name: ${APP_NAME:-laravel}-redis
-    restart: unless-stopped
-    ports:
-      - "${REDIS_PORT:-6379}:6379"
-    volumes:
-      - redis_data:/data
-    networks:
-      - laravel
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
+    # Redis Service
+    redis:
+        image: redis:7-alpine
+        container_name: ${APP_NAME:-laravel}-redis
+        restart: unless-stopped
+        ports:
+            - "${REDIS_PORT:-6379}:6379"
+        volumes:
+            - redis_data:/data
+        networks:
+            - laravel
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 10s
+            timeout: 5s
+            retries: 3
 
-  # PHPMyAdmin (Optional)
-  phpmyadmin:
-    image: phpmyadmin/phpmyadmin:latest
-    container_name: ${APP_NAME:-laravel}-phpmyadmin
-    restart: unless-stopped
-    ports:
-      - "${PHPMYADMIN_PORT:-8080}:80"
-    environment:
-      PMA_HOST: mysql
-      PMA_PORT: 3306
-      PMA_USER: ${DB_USERNAME:-laravel}
-      PMA_PASSWORD: ${DB_PASSWORD:-secret}
-      UPLOAD_LIMIT: 100M
-    depends_on:
-      - mysql
-    networks:
-      - laravel
+    # PHPMyAdmin (Optional)
+    phpmyadmin:
+        image: phpmyadmin/phpmyadmin:latest
+        container_name: ${APP_NAME:-laravel}-phpmyadmin
+        restart: unless-stopped
+        ports:
+            - "${PHPMYADMIN_PORT:-8080}:80"
+        environment:
+            PMA_HOST: mysql
+            PMA_PORT: 3306
+            PMA_USER: ${DB_USERNAME:-laravel}
+            PMA_PASSWORD: ${DB_PASSWORD:-secret}
+            UPLOAD_LIMIT: 100M
+        depends_on:
+            - mysql
+        networks:
+            - laravel
 
-  # Laravel Queue Worker
-  queue:
-    build:
-      context: .
-      dockerfile: Dockerfile.api
-    container_name: ${APP_NAME:-laravel}-queue
-    restart: unless-stopped
-    working_dir: /var/www/html/apps/api
-    volumes:
-      - ./apps/api:/var/www/html/apps/api
-      - ./apps/api/vendor:/var/www/html/apps/api/vendor
-    environment:
-      APP_NAME: ${APP_NAME:-Laravel}
-      APP_ENV: ${APP_ENV:-local}
-      APP_KEY: ${APP_KEY}
-      APP_DEBUG: ${APP_DEBUG:-true}
-      APP_URL: ${APP_URL:-http://localhost:8000}
+    # Laravel Queue Worker
+    queue:
+        build:
+            context: .
+            dockerfile: Dockerfile.api
+        container_name: ${APP_NAME:-laravel}-queue
+        restart: unless-stopped
+        working_dir: /var/www/html/apps/api
+        volumes:
+            - ./apps/api:/var/www/html/apps/api
+            - ./apps/api/vendor:/var/www/html/apps/api/vendor
+        environment:
+            APP_NAME: ${APP_NAME:-Laravel}
+            APP_ENV: ${APP_ENV:-local}
+            APP_KEY: ${APP_KEY}
+            APP_DEBUG: ${APP_DEBUG:-true}
+            APP_URL: ${APP_URL:-http://localhost:8000}
 
-      DB_CONNECTION: mysql
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_DATABASE: ${DB_DATABASE:-laravel}
-      DB_USERNAME: ${DB_USERNAME:-laravel}
-      DB_PASSWORD: ${DB_PASSWORD:-secret}
+            DB_CONNECTION: mysql
+            DB_HOST: mysql
+            DB_PORT: 3306
+            DB_DATABASE: ${DB_DATABASE:-laravel}
+            DB_USERNAME: ${DB_USERNAME:-laravel}
+            DB_PASSWORD: ${DB_PASSWORD:-secret}
 
-      CACHE_DRIVER: redis
-      SESSION_DRIVER: redis
-      QUEUE_CONNECTION: redis
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
+            CACHE_DRIVER: redis
+            SESSION_DRIVER: redis
+            QUEUE_CONNECTION: redis
+            REDIS_HOST: redis
+            REDIS_PORT: 6379
 
-      BROADCAST_DRIVER: redis
-    depends_on:
-      mysql:
-        condition: service_healthy
-      redis:
-        condition: service_started
-    networks:
-      - laravel
-    command: php artisan queue:work --tries=3 --timeout=90
+            BROADCAST_DRIVER: redis
+        depends_on:
+            mysql:
+                condition: service_healthy
+            redis:
+                condition: service_started
+        networks:
+            - laravel
+        command: php artisan queue:work --tries=3 --timeout=90
 
 networks:
-  laravel:
-    driver: bridge
+    laravel:
+        driver: bridge
 
 volumes:
-  mysql_data:
-  redis_data:
+    mysql_data:
+    redis_data:
