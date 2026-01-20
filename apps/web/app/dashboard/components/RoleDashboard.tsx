@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { AdminDashboard } from "../roles/admin";
 import { TeacherDashboard } from "../roles/teacher";
 import { StudentDashboard } from "../roles/student";
-//import OldStudentDashboard from "../roles/oldStudent";
+import { OldStudentDashboard } from "../roles/old-student";
 import DashboardSkeleton from "./ui/DashboardSkeleton";
 
 export default function RoleDashboard() {
@@ -38,7 +38,7 @@ export default function RoleDashboard() {
         case "student":
             return <StudentDashboard user={user} />;
         case "old_student":
-            return; //<OldStudentDashboard user={user} />;
+            return <OldStudentDashboard user={user} />;
         default:
             router.push("/error/unauthorized");
             return null;
