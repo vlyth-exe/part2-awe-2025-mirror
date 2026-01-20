@@ -23,6 +23,7 @@ export interface Activity {
     userName?: string;
     userEmail?: string;
     moduleName?: string;
+    moduleActive?: boolean;
     timestamp: Date;
     metadata?: {
         status?: string;
@@ -98,6 +99,7 @@ function generateActivities(users: User[], modules: Module[]): Activity[] {
             type: "ModuleCreated",
             description: "New module created",
             moduleName: module.module,
+            moduleActive: module.active,
             timestamp: createdAt,
         });
     });
@@ -117,6 +119,7 @@ function generateActivities(users: User[], modules: Module[]): Activity[] {
                         userName: student.name,
                         userEmail: student.email,
                         moduleName: module.module,
+                        moduleActive: module.active,
                         timestamp: enrolledDate,
                     });
                 }
@@ -125,9 +128,6 @@ function generateActivities(users: User[], modules: Module[]): Activity[] {
     });
 
     // 4. Student completions (from pivot.completed_date)
-    let completionCount = 0;
-    let moduleCompletionCounts: Record<string, number> = {};
-
     modules.forEach((module) => {
         if (module.students && module.students.length > 0) {
             module.students.forEach((student: ModuleStudent) => {
@@ -138,9 +138,6 @@ function generateActivities(users: User[], modules: Module[]): Activity[] {
                     const completedDate = safeParseDate(
                         student.pivot.completed_date,
                     );
-                    completionCount++;
-                    moduleCompletionCounts[module.module] =
-                        (moduleCompletionCounts[module.module] || 0) + 1;
 
                     activities.push({
                         id: `complete-${module.id}-${student.id}`,
@@ -149,6 +146,7 @@ function generateActivities(users: User[], modules: Module[]): Activity[] {
                         userName: student.name,
                         userEmail: student.email,
                         moduleName: module.module,
+                        moduleActive: module.active,
                         timestamp: completedDate,
                         metadata: { status: student.pivot.status },
                     });
@@ -172,6 +170,7 @@ function generateActivities(users: User[], modules: Module[]): Activity[] {
                         userName: teacher.name,
                         userEmail: teacher.email,
                         moduleName: module.module,
+                        moduleActive: module.active,
                         timestamp: assignedDate,
                         metadata: { role: "teacher" },
                     });

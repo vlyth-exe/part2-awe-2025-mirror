@@ -244,4 +244,25 @@ class ModuleController extends Controller
             );
         }
     }
+
+    public function getUserEnrollments()
+    {
+        $user = Auth::user();
+
+        $enrollments = $user
+            ->allModules()
+            ->get()
+            ->map(function ($module) {
+                return [
+                    "module_id" => $module->id,
+                    "module_name" => $module->module,
+                    "module_active" => $module->active,
+                    "enrolled_date" => $module->pivot->enrolled_date,
+                    "completed_date" => $module->pivot->completed_date,
+                    "status" => $module->pivot->status,
+                ];
+            });
+
+        return response()->json($enrollments);
+    }
 }

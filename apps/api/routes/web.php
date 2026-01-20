@@ -35,6 +35,10 @@ Route::middleware("auth:sanctum")->group(function () {
     });
     // User Management
     Route::get("/users", [UserController::class, "index"]);
+    Route::get("/user/enrollments", [
+        ModuleController::class,
+        "getUserEnrollments",
+    ]);
     Route::get("/user/{user}", [UserController::class, "show"]);
     Route::put("/user/{user}", [ModuleController::class, "changeUserRole"]);
     Route::delete("/users/{user}", [UserController::class, "destroy"]);

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Module;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -90,6 +91,14 @@ class User extends Authenticatable
             ->wherePivot("role", "student")
             ->wherePivot("status", ["passed", "failed"])
             ->withPivot("status", "completed_date")
+            ->withTimestamps();
+    }
+
+    public function allModules(): BelongsToMany
+    {
+        return $this->belongsToMany(Module::class, "module_user_pivot")
+            ->wherePivot("role", "student")
+            ->withPivot("status", "enrolled_date", "completed_date")
             ->withTimestamps();
     }
 
