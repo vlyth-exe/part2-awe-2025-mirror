@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ContentOnlySkeleton } from "@/dashboard/components/ui/DashboardSkeleton";
 import {
@@ -23,12 +23,32 @@ import { useTeacherModules } from "../hooks/useTeacherModules";
  * - Student statistics and performance metrics
  * - Filter controls (search, status, module)
  * - Student list with module details and grading actions
+ * - Mobile: Always shows simplified table view
+ * - Desktop: Shows card/table view toggle
  *
  * @example
  * <StudentsPage teacherId={user.id} />
  */
 export default function StudentsPage({ teacherId }: { teacherId: number }) {
     const [viewMode, setViewMode] = useState<"card" | "table">("card");
+    const [isMobile, setIsMobile] = useState(false);
+
+    // Detect mobile screen size
+    useEffect(() => {
+        const checkMobile = () => {
+            const mobile = window.innerWidth < 640;
+            setIsMobile(mobile);
+            // Force table view on mobile
+            if (mobile) {
+                setViewMode("table");
+            }
+        };
+
+        checkMobile();
+        window.addEventListener("resize", checkMobile);
+
+        return () => window.removeEventListener("resize", checkMobile);
+    }, []);
 
     // Fetch students data
     const { students, loading, error, gradeStudent, isGrading } =
@@ -76,7 +96,7 @@ export default function StudentsPage({ teacherId }: { teacherId: number }) {
 
             {/* Header and Filters */}
             <div className="space-y-4">
-                {/* Title and View Toggle */}
+                {/* Title and View Toggle - Hide on mobile */}
                 <div className="flex flex-row items-center justify-between gap-2">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 w-full">
                         <div>
@@ -86,7 +106,8 @@ export default function StudentsPage({ teacherId }: { teacherId: number }) {
                                 modules
                             </p>
                         </div>
-                        <div className="flex items-center gap-2">
+                        {/* View Toggle - Only show on desktop */}
+                        <div className="hidden sm:flex items-center gap-2">
                             <span className="text-xs text-muted-foreground">
                                 {filteredStudents.length} of {students.length}
                             </span>
@@ -200,7 +221,16 @@ export default function StudentsPage({ teacherId }: { teacherId: number }) {
                 <ContentOnlySkeleton />
             ) : filteredStudents.length === 0 ? (
                 <StudentsEmptyState hasFilters={hasActiveFilters} />
-            ) : viewMode === "card" ? (
+            ) : isMobile || viewMode === "table" ? (
+                // Mobile always shows table, desktop shows table when selected
+                <StudentTable
+                    students={filteredStudents}
+                    canGrade={true}
+                    onGrade={handleGradeStudent}
+                    isGrading={isGrading}
+                />
+            ) : (
+                // Desktop card view
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {filteredStudents.map((student) => (
                         <StudentCard
@@ -211,13 +241,6 @@ export default function StudentsPage({ teacherId }: { teacherId: number }) {
                         />
                     ))}
                 </div>
-            ) : (
-                <StudentTable
-                    students={filteredStudents}
-                    canGrade={true}
-                    onGrade={handleGradeStudent}
-                    isGrading={isGrading}
-                />
             )}
 
             {/* Results count footer */}

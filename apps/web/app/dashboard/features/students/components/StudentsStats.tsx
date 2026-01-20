@@ -87,14 +87,16 @@ function StatCard({
 
     return (
         <Card className="relative overflow-hidden">
-            <CardHeader className="pb-2">
-                <CardDescription>{description}</CardDescription>
-                <CardTitle className="text-4xl font-bold tabular-nums @[250px]/card:text-5xl">
+            <CardHeader className="pb-2 px-3 sm:px-6">
+                <CardDescription className="text-xs sm:text-sm">
+                    {description}
+                </CardDescription>
+                <CardTitle className="text-3xl font-bold tabular-nums @[250px]/card:text-4xl sm:text-5xl">
                     {loading ? "..." : value}
                 </CardTitle>
             </CardHeader>
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-50">
-                <Icon className={`size-32 ${getIconColor()}`} />
+            <div className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 opacity-50">
+                <Icon className={`size-24 sm:size-32 ${getIconColor()}`} />
             </div>
         </Card>
     );
@@ -125,34 +127,31 @@ export default function StudentsStats({
     const stats = calculateStats(students);
 
     return (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
             {/* Passed */}
             <StatCard
-                title="Passed"
+                title="Passes"
                 value={stats.passedCount}
                 icon={CheckCircle}
-                description="Successfully completed modules"
-                variant="passed"
+                description="Total passes"
                 loading={loading}
             />
 
             {/* Failed */}
             <StatCard
-                title="Failed"
+                title="Fails"
                 value={stats.failedCount}
                 icon={XCircle}
-                description="Modules requiring attention"
-                variant="failed"
+                description="Total fails"
                 loading={loading}
             />
 
             {/* Ungraded */}
             <StatCard
-                title="Ungraded"
+                title="Ungraded Modules"
                 value={stats.ungradedCount}
                 icon={Clock}
-                description="Modules awaiting grading"
-                variant="ungraded"
+                description="Not yet graded"
                 loading={loading}
             />
 
