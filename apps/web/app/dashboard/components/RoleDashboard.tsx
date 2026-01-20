@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { AdminDashboard } from "../roles/admin";
 import { TeacherDashboard } from "../roles/teacher";
-//import { StudentDashboard } from "../roles/student";
+import { StudentDashboard } from "../roles/student";
 //import OldStudentDashboard from "../roles/oldStudent";
 import DashboardSkeleton from "./ui/DashboardSkeleton";
 
@@ -36,7 +36,7 @@ export default function RoleDashboard() {
         case "teacher":
             return <TeacherDashboard user={user} />;
         case "student":
-            return; //<StudentDashboard user={user} />;
+            return <StudentDashboard user={user} />;
         case "old_student":
             return; //<OldStudentDashboard user={user} />;
         default:

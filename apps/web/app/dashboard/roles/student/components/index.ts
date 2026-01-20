@@ -1,0 +1,9 @@
+export { default as StudentDashboard } from "./StudentDashboard";
+export { default as OverviewPage } from "./OverviewPage";
+export { default as CurrentModulesPage } from "./CurrentModulesPage";
+export { default as AvailableModulesPage } from "./AvailableModulesPage";
+export { default as CompletedModulesPage } from "./CompletedModulesPage";
+export { default as StudentModuleCard } from "./StudentModuleCard";
+export { default as StudentQuickActions } from "./StudentQuickActions";
+export { default as StudentRecentActivity } from "./StudentRecentActivity";
+export { default as OverviewStatsCards } from "./OverviewStatsCards";
