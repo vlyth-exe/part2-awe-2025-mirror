@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { AdminDashboard } from "../roles/admin";
-//import { TeacherDashboard } from "../roles/teacher";
+import { TeacherDashboard } from "../roles/teacher";
 //import { StudentDashboard } from "../roles/student";
 //import OldStudentDashboard from "../roles/oldStudent";
 import DashboardSkeleton from "./ui/DashboardSkeleton";
@@ -34,7 +34,7 @@ export default function RoleDashboard() {
         case "admin":
             return <AdminDashboard user={user} />;
         case "teacher":
-            return; //<TeacherDashboard user={user} />;
+            return <TeacherDashboard user={user} />;
         case "student":
             return; //<StudentDashboard user={user} />;
         case "old_student":

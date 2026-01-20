@@ -31,8 +31,13 @@ export default function CompletionHeatmap({
                 className: "",
                 style: { backgroundColor: "rgba(229, 231, 235, 0.2)" },
             }; // Subtle gray background
-        const intensity = Math.min(1, Math.max(0, count / maxCount));
-        const opacity = Math.round(20 + intensity * 80); // 20% to 100% opacity
+        // Use logarithmic scaling with a higher minimum effective max for more subtle colors at low counts
+        const effectiveMax = Math.max(0, maxCount);
+        const intensity = Math.min(
+            1,
+            Math.max(0, Math.log(count + 1) / Math.log(effectiveMax + 1)),
+        );
+        const opacity = Math.round(15 + intensity * 85); // 15% to 100% opacity
         return {
             className: "",
             style: { backgroundColor: `rgba(34, 197, 94, ${opacity / 100})` }, // green-500 RGB
