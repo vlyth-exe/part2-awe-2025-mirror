@@ -1,44 +1,233 @@
 "use client";
 
-export default function StudentsPage() {
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ContentOnlySkeleton } from "@/dashboard/components/ui/DashboardSkeleton";
+import {
+    useStudents,
+    useStudentFilters,
+    StudentFilterControls,
+    StudentCard,
+    StudentTable,
+    StudentsStats,
+    StudentsEmptyState,
+} from "@/dashboard/features/students";
+import type { StudentStatus } from "@/dashboard/features/students/types";
+import { useTeacherModules } from "../hooks/useTeacherModules";
+
+/**
+ * StudentsPage Component
+ *
+ * Main page for managing students enrolled in a teacher's modules.
+ * Displays:
+ * - Student statistics and performance metrics
+ * - Filter controls (search, status, module)
+ * - Student list with module details and grading actions
+ *
+ * @example
+ * <StudentsPage teacherId={user.id} />
+ */
+export default function StudentsPage({ teacherId }: { teacherId: number }) {
+    const [viewMode, setViewMode] = useState<"card" | "table">("card");
+
+    // Fetch students data
+    const { students, loading, error, gradeStudent, isGrading } =
+        useStudents(teacherId);
+
+    // Fetch modules for filtering
+    const { teacherModules } = useTeacherModules(teacherId);
+
+    // Filter students
+    const {
+        filters,
+        setSearchQuery,
+        toggleStatus,
+        setModuleFilter,
+        clearFilters,
+        filteredStudents,
+        hasActiveFilters,
+    } = useStudentFilters(students);
+
+    // Handle grading a student
+    const handleGradeStudent = async (
+        studentId: number,
+        moduleId: number,
+        grade: "passed" | "failed",
+    ) => {
+        try {
+            await gradeStudent(studentId, moduleId, grade);
+        } catch (error) {
+            console.error("Failed to grade student:", error);
+            // Error handling is done in the hook, but we could show a toast here
+        }
+    };
+
     return (
-        <div className="m-3">
-            <div className="mb-4">
-                <h1 className="text-2xl font-bold">Students</h1>
-                <p className="text-muted-foreground">
-                    View students enrolled in your modules and manage their grades
-                </p>
+        <div className="m-3 space-y-6">
+            {/* Error State */}
+            {error && (
+                <div className="rounded-lg border border-red-200 bg-red-50 p-4">
+                    <p className="text-sm text-red-800">{error}</p>
+                </div>
+            )}
+
+            {/* Statistics */}
+            <StudentsStats students={filteredStudents} loading={loading} />
+
+            {/* Header and Filters */}
+            <div className="space-y-4">
+                {/* Title and View Toggle */}
+                <div className="flex flex-row items-center justify-between gap-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 w-full">
+                        <div>
+                            <h2 className="text-2xl font-semibold">Students</h2>
+                            <p className="text-muted-foreground text-sm">
+                                View and manage students enrolled in your
+                                modules
+                            </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground">
+                                {filteredStudents.length} of {students.length}
+                            </span>
+                            <div className="flex items-center gap-1 border rounded-lg p-1 bg-muted/20">
+                                <Button
+                                    variant={
+                                        viewMode === "card"
+                                            ? "default"
+                                            : "ghost"
+                                    }
+                                    size="sm"
+                                    onClick={() => setViewMode("card")}
+                                    className="h-8"
+                                >
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="16"
+                                        height="16"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        className="mr-1 h-4 w-4"
+                                    >
+                                        <rect
+                                            width="7"
+                                            height="9"
+                                            x="3"
+                                            y="3"
+                                            rx="1"
+                                        />
+                                        <rect
+                                            width="7"
+                                            height="5"
+                                            x="14"
+                                            y="3"
+                                            rx="1"
+                                        />
+                                        <rect
+                                            width="7"
+                                            height="9"
+                                            x="14"
+                                            y="12"
+                                            rx="1"
+                                        />
+                                        <rect
+                                            width="7"
+                                            height="5"
+                                            x="3"
+                                            y="16"
+                                            rx="1"
+                                        />
+                                    </svg>
+                                    Cards
+                                </Button>
+                                <Button
+                                    variant={
+                                        viewMode === "table"
+                                            ? "default"
+                                            : "ghost"
+                                    }
+                                    size="sm"
+                                    onClick={() => setViewMode("table")}
+                                    className="h-8"
+                                >
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="16"
+                                        height="16"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        className="mr-1 h-4 w-4"
+                                    >
+                                        <line x1="3" x2="21" y1="6" y2="6" />
+                                        <line x1="3" x2="21" y1="14" y2="14" />
+                                        <line x1="3" x2="21" y1="22" y2="22" />
+                                    </svg>
+                                    Table
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Filter Controls */}
+                <StudentFilterControls
+                    searchQuery={filters.searchQuery}
+                    selectedStatuses={
+                        filters.selectedStatuses as StudentStatus[]
+                    }
+                    selectedModuleId={filters.selectedModuleId}
+                    availableModules={teacherModules}
+                    hasActiveFilters={hasActiveFilters}
+                    onSearchChange={setSearchQuery}
+                    onStatusToggle={(status: StudentStatus) =>
+                        toggleStatus(status)
+                    }
+                    onModuleFilter={setModuleFilter}
+                    onClearFilters={clearFilters}
+                />
             </div>
 
-            {/* Students list placeholder */}
-            <div className="rounded-lg border p-8 text-center">
-                <div className="flex flex-col items-center gap-2">
-                    <div className="rounded-full bg-muted p-3">
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="text-muted-foreground"
-                        >
-                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                        </svg>
-                    </div>
-                    <h3 className="font-semibold">No students found</h3>
-                    <p className="text-sm text-muted-foreground max-w-sm">
-                        Students enrolled in your modules will appear here. You can view their
-                        status and assign PASS/FAIL grades.
-                    </p>
+            {/* Students List or Empty State */}
+            {loading ? (
+                <ContentOnlySkeleton />
+            ) : filteredStudents.length === 0 ? (
+                <StudentsEmptyState hasFilters={hasActiveFilters} />
+            ) : viewMode === "card" ? (
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {filteredStudents.map((student) => (
+                        <StudentCard
+                            key={student.id}
+                            student={[student]}
+                            onGradeStudent={handleGradeStudent}
+                            isGrading={isGrading}
+                        />
+                    ))}
                 </div>
-            </div>
+            ) : (
+                <StudentTable
+                    students={filteredStudents}
+                    canGrade={true}
+                    onGrade={handleGradeStudent}
+                    isGrading={isGrading}
+                />
+            )}
+
+            {/* Results count footer */}
+            {!loading && filteredStudents.length > 0 && (
+                <div className="text-center text-sm text-muted-foreground py-4">
+                    Showing {filteredStudents.length} student
+                    {filteredStudents.length !== 1 ? "s" : ""}
+                    {hasActiveFilters && " (filtered results)"}
+                </div>
+            )}
         </div>
     );
 }

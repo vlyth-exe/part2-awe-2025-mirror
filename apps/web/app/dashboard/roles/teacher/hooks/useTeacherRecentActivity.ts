@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 
-import { getModules, User, Module, ModuleStudent } from "@/lib/auth";
+import { getModules, Module, ModuleStudent } from "@/lib/auth";
 
 export type TeacherActivityType =
     | "StudentEnrolled"
