@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getModules, Module } from "@/lib/auth";
+import { getModules } from "@/lib/auth";
 
 export interface StudentModule {
     id: number;
@@ -30,16 +30,74 @@ export const useStudentModules = (
     );
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [allModules, setAllModules] = useState<Module[]>([]);
     const maxEnrollment = 4;
 
-    const fetchModules = async () => {
-        try {
-            setLoading(true);
-            setError(null);
+    useEffect(() => {
+        const fetchModules = async () => {
+            try {
+                setLoading(true);
+                setError(null);
 
+                const modules = await getModules();
+
+                const current: StudentModule[] = [];
+                const completed: StudentModule[] = [];
+
+                modules.forEach((module) => {
+                    if (module.students && module.students.length > 0) {
+                        const studentEnrollment = module.students.find(
+                            (s) => s.id === studentId,
+                        );
+
+                        if (studentEnrollment) {
+                            const studentModule: StudentModule = {
+                                id: module.id,
+                                module: module.module,
+                                active: module.active,
+                                enrolled_date:
+                                    studentEnrollment.pivot.enrolled_date,
+                                completed_date:
+                                    studentEnrollment.pivot.completed_date,
+                                status: studentEnrollment.pivot.status.toLowerCase() as
+                                    | "enrolled"
+                                    | "passed"
+                                    | "failed",
+                            };
+
+                            const status =
+                                studentEnrollment.pivot.status.toLowerCase();
+
+                            if (status === "passed" || status === "failed") {
+                                completed.push(studentModule);
+                            } else {
+                                current.push(studentModule);
+                            }
+                        }
+                    }
+                });
+
+                setCurrentModules(current);
+                setCompletedModules(completed);
+                setLoading(false);
+            } catch (err) {
+                setError(
+                    err instanceof Error
+                        ? err.message
+                        : "Failed to load student modules",
+                );
+                setLoading(false);
+            }
+        };
+
+        fetchModules();
+    }, [studentId]);
+
+    const totalEnrolled = currentModules.length;
+    const canEnroll = totalEnrolled < maxEnrollment;
+
+    const refetch = async () => {
+        try {
             const modules = await getModules();
-            setAllModules(modules);
 
             const current: StudentModule[] = [];
             const completed: StudentModule[] = [];
@@ -55,8 +113,10 @@ export const useStudentModules = (
                             id: module.id,
                             module: module.module,
                             active: module.active,
-                            enrolled_date: studentEnrollment.pivot.enrolled_date,
-                            completed_date: studentEnrollment.pivot.completed_date,
+                            enrolled_date:
+                                studentEnrollment.pivot.enrolled_date,
+                            completed_date:
+                                studentEnrollment.pivot.completed_date,
                             status: studentEnrollment.pivot.status.toLowerCase() as
                                 | "enrolled"
                                 | "passed"
@@ -77,30 +137,21 @@ export const useStudentModules = (
 
             setCurrentModules(current);
             setCompletedModules(completed);
-            setLoading(false);
         } catch (err) {
             setError(
                 err instanceof Error
                     ? err.message
                     : "Failed to load student modules",
             );
-            setLoading(false);
         }
     };
-
-    useEffect(() => {
-        fetchModules();
-    }, [studentId]);
-
-    const totalEnrolled = currentModules.length;
-    const canEnroll = totalEnrolled < maxEnrollment;
 
     return {
         currentModules,
         completedModules,
         loading,
         error,
-        refetch: fetchModules,
+        refetch,
         totalEnrolled,
         maxEnrollment,
         canEnroll,
