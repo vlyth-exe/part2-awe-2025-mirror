@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MobileFilterBottomSheet } from "@/components/mobile";
 import { Search, Filter, X } from "lucide-react";
-import type { StudentFiltersProps } from "../types";
+import type { StudentFiltersProps, StudentStatus } from "../types";
 import { STUDENT_STATUS_OPTIONS } from "../types";
 
 /**
@@ -24,12 +24,12 @@ import { STUDENT_STATUS_OPTIONS } from "../types";
 export default function StudentFilters({
     searchQuery,
     selectedStatuses,
-    selectedModuleId,
+    selectedModuleIds,
     availableModules,
     hasActiveFilters,
     onSearchChange,
     onStatusToggle,
-    onModuleFilter,
+    onModuleToggle,
     onClearFilters,
 }: StudentFiltersProps) {
     const [isMobile, setIsMobile] = useState(false);
@@ -47,7 +47,7 @@ export default function StudentFilters({
         return () => window.removeEventListener("resize", checkMobile);
     }, []);
 
-    const totalFilters = selectedStatuses.length + (selectedModuleId ? 1 : 0);
+    const totalFilters = selectedStatuses.length + selectedModuleIds.length;
 
     const getStatusLabel = (status: string) => {
         return (
@@ -56,8 +56,8 @@ export default function StudentFilters({
         );
     };
 
-    const getSelectedModule = () => {
-        return availableModules.find((m) => m.id === selectedModuleId);
+    const getSelectedModules = () => {
+        return availableModules.filter((m) => selectedModuleIds.includes(m.id));
     };
 
     // Mobile version with bottom sheet
@@ -116,17 +116,24 @@ export default function StudentFilters({
                                 </button>
                             </Badge>
                         )}
-                        {selectedModuleId && getSelectedModule() && (
-                            <Badge variant="secondary" className="gap-1">
-                                Module: {getSelectedModule()!.module}
-                                <button
-                                    onClick={() => onModuleFilter(null)}
-                                    className="hover:bg-secondary-foreground/20 rounded-full p-0.5"
+                        {selectedModuleIds.length > 0 &&
+                            getSelectedModules().map((module) => (
+                                <Badge
+                                    key={module.id}
+                                    variant="secondary"
+                                    className="gap-1"
                                 >
-                                    <X className="h-3 w-3" />
-                                </button>
-                            </Badge>
-                        )}
+                                    Module: {module.module}
+                                    <button
+                                        onClick={() =>
+                                            onModuleToggle(module.id)
+                                        }
+                                        className="hover:bg-secondary-foreground/20 rounded-full p-0.5"
+                                    >
+                                        <X className="h-3 w-3" />
+                                    </button>
+                                </Badge>
+                            ))}
                         {selectedStatuses.map((status) => (
                             <Badge
                                 key={status}
@@ -157,34 +164,30 @@ export default function StudentFilters({
                         {/* Status Filters */}
                         <div>
                             <h4 className="text-sm font-medium mb-2">Status</h4>
-                            <div className="space-y-1">
+                            <div className="flex flex-wrap gap-2">
                                 {STUDENT_STATUS_OPTIONS.map((status) => (
-                                    <label
+                                    <button
                                         key={status.value}
-                                        className="flex items-center justify-between p-3 rounded-lg border bg-background hover:bg-muted/50 cursor-pointer"
+                                        onClick={() =>
+                                            onStatusToggle(status.value)
+                                        }
+                                        className={`flex items-center gap-2 px-4 py-3 rounded-lg border cursor-pointer transition-colors ${
+                                            selectedStatuses.includes(
+                                                status.value,
+                                            )
+                                                ? `${status.color} text-white border-current`
+                                                : "bg-background hover:bg-muted/50 border-input"
+                                        }`}
                                     >
-                                        <div className="flex items-center gap-2">
-                                            <input
-                                                type="checkbox"
-                                                checked={selectedStatuses.includes(
-                                                    status.value,
-                                                )}
-                                                onChange={() =>
-                                                    onStatusToggle(status.value)
-                                                }
-                                                className="rounded"
-                                            />
-                                            <div
-                                                className={`w-2 h-2 rounded-full ${status.color}`}
-                                            />
-                                            <span>{status.label}</span>
-                                        </div>
+                                        <span className="font-medium">
+                                            {status.label}
+                                        </span>
                                         {selectedStatuses.includes(
                                             status.value,
                                         ) && (
-                                            <X className="h-4 w-4 text-muted-foreground" />
+                                            <X className="h-4 w-4 ml-1 shrink-0" />
                                         )}
-                                    </label>
+                                    </button>
                                 ))}
                             </div>
                         </div>
@@ -192,45 +195,50 @@ export default function StudentFilters({
                         {/* Module Filters */}
                         <div>
                             <h4 className="text-sm font-medium mb-2">Module</h4>
-                            <div className="space-y-1">
+                            <div className="space-y-2">
                                 {availableModules.length === 0 ? (
-                                    <div className="p-3 text-sm text-muted-foreground text-center">
+                                    <div className="p-3 text-sm text-muted-foreground text-center w-full">
                                         No modules available
                                     </div>
                                 ) : (
                                     availableModules.map((module) => (
-                                        <label
+                                        <button
                                             key={module.id}
-                                            className="flex items-center justify-between p-3 rounded-lg border bg-background hover:bg-muted/50 cursor-pointer"
+                                            onClick={() =>
+                                                onModuleToggle(module.id)
+                                            }
+                                            className={`flex items-center gap-2 px-4 py-3 rounded-lg border cursor-pointer transition-colors text-left w-full ${
+                                                selectedModuleIds.includes(
+                                                    module.id,
+                                                )
+                                                    ? "bg-primary text-primary-foreground border-primary"
+                                                    : "bg-background hover:bg-muted/50 border-input"
+                                            }`}
                                         >
                                             <div className="flex flex-col">
                                                 <span className="font-medium">
                                                     {module.module}
                                                 </span>
-                                                <span className="text-xs text-muted-foreground">
+                                                <span
+                                                    className={`text-xs ${
+                                                        selectedModuleIds.includes(
+                                                            module.id,
+                                                        )
+                                                            ? "text-primary-foreground/80"
+                                                            : "text-muted-foreground"
+                                                    }`}
+                                                >
                                                     {module.students?.length ||
                                                         0}{" "}
                                                     students
                                                 </span>
                                             </div>
-                                            <input
-                                                type="radio"
-                                                name="module-filter"
-                                                checked={
-                                                    selectedModuleId ===
-                                                    module.id
-                                                }
-                                                onChange={() =>
-                                                    onModuleFilter(
-                                                        module.id ===
-                                                            selectedModuleId
-                                                            ? null
-                                                            : module.id,
-                                                    )
-                                                }
-                                                className="rounded"
-                                            />
-                                        </label>
+                                            {selectedModuleIds.includes(
+                                                module.id,
+                                            ) && (
+                                                <X className="h-4 w-4 ml-1 shrink-0" />
+                                            )}
+                                        </button>
                                     ))
                                 )}
                             </div>
@@ -271,9 +279,9 @@ export default function StudentFilters({
                         value=""
                         onChange={(e) => {
                             const status = e.target.value;
-                            if (status) onStatusToggle(status as any);
+                            if (status) onStatusToggle(status as StudentStatus);
                         }}
-                        className="flex h-9 items-center justify-between whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 appearance-none pr-8 cursor-pointer"
+                        className="flex h-9 items-center justify-between whitespace-nowrap rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 appearance-none pr-8 cursor-pointer"
                     >
                         <option value="">All Statuses</option>
                         {STUDENT_STATUS_OPTIONS.map((status) => (
@@ -293,19 +301,27 @@ export default function StudentFilters({
                     <Filter className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                 </div>
 
-                {/* Module Filter */}
+                {/* Module Filter - Dropdown with checkboxes */}
                 <div className="relative">
                     <select
-                        value={selectedModuleId || ""}
-                        onChange={(e) =>
-                            onModuleFilter(Number(e.target.value) || null)
-                        }
-                        className="flex h-9 items-center justify-between whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 appearance-none pr-8 cursor-pointer w-full sm:w-auto"
+                        value=""
+                        onChange={(e) => {
+                            const moduleId = e.target.value;
+                            if (moduleId) onModuleToggle(Number(moduleId));
+                        }}
+                        className="flex h-9 items-center justify-between whitespace-nowrap rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 appearance-none pr-8 cursor-pointer w-full sm:w-auto"
                     >
-                        <option value="">All Modules</option>
+                        <option value="">
+                            Modules ({selectedModuleIds.length})
+                        </option>
                         {availableModules.map((module) => (
-                            <option key={module.id} value={module.id}>
+                            <option
+                                key={module.id}
+                                value={module.id}
+                                disabled={selectedModuleIds.includes(module.id)}
+                            >
                                 {module.module} ({module.students?.length || 0})
+                                {selectedModuleIds.includes(module.id) && " ✓"}
                             </option>
                         ))}
                     </select>
@@ -341,17 +357,22 @@ export default function StudentFilters({
                             </button>
                         </Badge>
                     )}
-                    {selectedModuleId && getSelectedModule() && (
-                        <Badge variant="secondary" className="gap-1">
-                            Module: {getSelectedModule()!.module}
-                            <button
-                                onClick={() => onModuleFilter(null)}
-                                className="hover:bg-secondary-foreground/20 rounded-full p-0.5"
+                    {selectedModuleIds.length > 0 &&
+                        getSelectedModules().map((module) => (
+                            <Badge
+                                key={module.id}
+                                variant="secondary"
+                                className="gap-1"
                             >
-                                <X className="h-3 w-3" />
-                            </button>
-                        </Badge>
-                    )}
+                                Module: {module.module}
+                                <button
+                                    onClick={() => onModuleToggle(module.id)}
+                                    className="hover:bg-secondary-foreground/20 rounded-full p-0.5"
+                                >
+                                    <X className="h-3 w-3" />
+                                </button>
+                            </Badge>
+                        ))}
                     {selectedStatuses.map((status) => (
                         <Badge
                             key={status}

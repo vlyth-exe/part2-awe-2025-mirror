@@ -40,8 +40,8 @@ export interface StudentFilters {
     searchQuery: string;
     /** Filter by enrollment status */
     selectedStatuses: StudentStatus[];
-    /** Filter by specific module */
-    selectedModuleId: number | null;
+    /** Filter by specific module(s) - can be multiple */
+    selectedModuleIds: number[];
 }
 
 // ============================================================================
@@ -73,7 +73,7 @@ export interface StudentListProps {
     /** Callback when status filter changes */
     onStatusToggle: (status: StudentStatus) => void;
     /** Callback when module filter changes */
-    onModuleFilter: (moduleId: number | null) => void;
+    onModuleToggle: (moduleId: number) => void;
     /** Callback to clear all filters */
     onClearFilters: () => void;
     /** Available modules for filtering */
@@ -112,8 +112,8 @@ export interface StudentFiltersProps {
     searchQuery: string;
     /** Currently selected statuses */
     selectedStatuses: StudentStatus[];
-    /** Currently selected module */
-    selectedModuleId: number | null;
+    /** Currently selected modules */
+    selectedModuleIds: number[];
     /** Available modules */
     availableModules: Module[];
     /** Whether any filters are active */
@@ -122,8 +122,8 @@ export interface StudentFiltersProps {
     onSearchChange: (query: string) => void;
     /** Callback when status is toggled */
     onStatusToggle: (status: StudentStatus) => void;
-    /** Callback when module filter changes */
-    onModuleFilter: (moduleId: number | null) => void;
+    /** Callback when module is toggled */
+    onModuleToggle: (moduleId: number) => void;
     /** Callback to clear filters */
     onClearFilters: () => void;
 }
@@ -200,8 +200,8 @@ export interface UseStudentFiltersReturn {
     setSearchQuery: (query: string) => void;
     /** Function to toggle status filter */
     toggleStatus: (status: StudentStatus) => void;
-    /** Function to set module filter */
-    setModuleFilter: (moduleId: number | null) => void;
+    /** Function to toggle module filter */
+    toggleModule: (moduleId: number) => void;
     /** Function to clear all filters */
     clearFilters: () => void;
     /** Students after applying filters */

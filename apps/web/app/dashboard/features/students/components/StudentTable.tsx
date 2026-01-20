@@ -103,8 +103,7 @@ export default function StudentTable({
 
         return (
             <Badge
-                variant="outline"
-                className={`${statusOption.color.replace("bg-", "text-")} border-current`}
+                className={`${statusOption.color} text-white hover:opacity-90`}
             >
                 {statusOption.label}
             </Badge>

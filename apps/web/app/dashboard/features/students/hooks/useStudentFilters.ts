@@ -1,5 +1,9 @@
 import { useState, useMemo, useCallback } from "react";
-import type { StudentWithModules, StudentStatus, UseStudentFiltersReturn } from "../types";
+import type {
+    StudentWithModules,
+    StudentStatus,
+    UseStudentFiltersReturn,
+} from "../types";
 
 /**
  * Hook to manage student filtering logic
@@ -41,12 +45,14 @@ import type { StudentWithModules, StudentStatus, UseStudentFiltersReturn } from 
  * }
  */
 export const useStudentFilters = (
-    students: StudentWithModules[]
+    students: StudentWithModules[],
 ): UseStudentFiltersReturn => {
     // Filter state
     const [searchQuery, setSearchQuery] = useState("");
-    const [selectedStatuses, setSelectedStatuses] = useState<StudentStatus[]>([]);
-    const [selectedModuleId, setSelectedModuleId] = useState<number | null>(null);
+    const [selectedStatuses, setSelectedStatuses] = useState<StudentStatus[]>(
+        [],
+    );
+    const [selectedModuleIds, setSelectedModuleIds] = useState<number[]>([]);
 
     // Toggle status filter
     const toggleStatus = useCallback((status: StudentStatus) => {
@@ -59,16 +65,22 @@ export const useStudentFilters = (
         });
     }, []);
 
-    // Set module filter
-    const setModuleFilter = useCallback((moduleId: number | null) => {
-        setSelectedModuleId(moduleId);
+    // Toggle module filter
+    const toggleModule = useCallback((moduleId: number) => {
+        setSelectedModuleIds((prev) => {
+            if (prev.includes(moduleId)) {
+                return prev.filter((id) => id !== moduleId);
+            } else {
+                return [...prev, moduleId];
+            }
+        });
     }, []);
 
     // Clear all filters
     const clearFilters = useCallback(() => {
         setSearchQuery("");
         setSelectedStatuses([]);
-        setSelectedModuleId(null);
+        setSelectedModuleIds([]);
     }, []);
 
     // Filter students based on current filter state
@@ -83,10 +95,10 @@ export const useStudentFilters = (
                 if (!matchesSearch) return false;
             }
 
-            // Module filter: match at least one module enrollment
-            if (selectedModuleId) {
-                const hasModule = student.modules.some(
-                    (module) => module.id === selectedModuleId
+            // Module filter: match at least one module enrollment from selected modules
+            if (selectedModuleIds.length > 0) {
+                const hasModule = student.modules.some((module) =>
+                    selectedModuleIds.includes(module.id),
                 );
                 if (!hasModule) return false;
             }
@@ -94,42 +106,44 @@ export const useStudentFilters = (
             // Status filter: match at least one module with the selected status
             if (selectedStatuses.length > 0) {
                 const hasMatchingStatus = student.modules.some((module) => {
-                    return selectedStatuses.includes(module.status as StudentStatus);
+                    return selectedStatuses.includes(
+                        module.status as StudentStatus,
+                    );
                 });
                 if (!hasMatchingStatus) return false;
             }
 
             return true;
         });
-    }, [students, searchQuery, selectedStatuses, selectedModuleId]);
+    }, [students, searchQuery, selectedStatuses, selectedModuleIds]);
 
     // Check if any filters are active
     const hasActiveFilters = useMemo(() => {
         return (
             searchQuery.trim().length > 0 ||
             selectedStatuses.length > 0 ||
-            selectedModuleId !== null
+            selectedModuleIds.length > 0
         );
-    }, [searchQuery, selectedStatuses, selectedModuleId]);
+    }, [searchQuery, selectedStatuses, selectedModuleIds]);
 
     // Count active filters
     const activeFilterCount = useMemo(() => {
         let count = 0;
         if (searchQuery.trim().length > 0) count++;
         if (selectedStatuses.length > 0) count++;
-        if (selectedModuleId !== null) count++;
+        if (selectedModuleIds.length > 0) count++;
         return count;
-    }, [searchQuery, selectedStatuses, selectedModuleId]);
+    }, [searchQuery, selectedStatuses, selectedModuleIds]);
 
     return {
         filters: {
             searchQuery,
             selectedStatuses,
-            selectedModuleId,
+            selectedModuleIds,
         },
         setSearchQuery,
         toggleStatus,
-        setModuleFilter,
+        toggleModule,
         clearFilters,
         filteredStudents,
         hasActiveFilters,

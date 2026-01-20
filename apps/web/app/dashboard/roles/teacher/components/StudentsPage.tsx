@@ -62,7 +62,7 @@ export default function StudentsPage({ teacherId }: { teacherId: number }) {
         filters,
         setSearchQuery,
         toggleStatus,
-        setModuleFilter,
+        toggleModule,
         clearFilters,
         filteredStudents,
         hasActiveFilters,
@@ -204,14 +204,14 @@ export default function StudentsPage({ teacherId }: { teacherId: number }) {
                     selectedStatuses={
                         filters.selectedStatuses as StudentStatus[]
                     }
-                    selectedModuleId={filters.selectedModuleId}
+                    selectedModuleIds={filters.selectedModuleIds}
                     availableModules={teacherModules}
                     hasActiveFilters={hasActiveFilters}
                     onSearchChange={setSearchQuery}
                     onStatusToggle={(status: StudentStatus) =>
                         toggleStatus(status)
                     }
-                    onModuleFilter={setModuleFilter}
+                    onModuleToggle={toggleModule}
                     onClearFilters={clearFilters}
                 />
             </div>
