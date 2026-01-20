@@ -96,3 +96,54 @@ Marks in highest category (80%+) will need to have
 
 An example video showing a site with the above features implemented will be availble through the VLE.
 
+## Docker Setup
+
+This project includes a complete Docker setup for development and production. For detailed instructions on how to set up and run the application using Docker, please refer to the [DOCKER_README.md](DOCKER_README.md) file.
+
+### Quick Start with Docker
+
+If you have Docker and Docker Compose installed, you can quickly get started:
+
+```bash
+# Copy the Docker environment file
+cp .env.docker .env
+
+# Build and start all containers
+docker compose up -d --build
+
+# Run migrations and seeders
+docker compose exec api php artisan migrate:fresh --seed
+
+# Access the application
+# Laravel API: http://localhost:8000
+# Next.js Web: http://localhost:3000
+# PHPMyAdmin: http://localhost:8080
+```
+
+### Available Services
+
+The Docker setup includes the following services:
+- **Laravel API** (port 8000) - Backend Laravel application
+- **Next.js Web** (port 3000) - Frontend Next.js application
+- **MySQL Database** (port 3306) - Database server
+- **Redis** (port 6379) - Caching and queue management
+- **PHPMyAdmin** (port 8080) - Database administration interface
+- **Queue Worker** - Processes background jobs
+
+### Using the Makefile
+
+The project includes a Makefile with convenient commands:
+
+```bash
+make help              # Show all available commands
+make init              # Initialize and start everything
+make up                # Start containers
+make down              # Stop containers
+make logs              # View logs
+make test              # Run Laravel tests
+make shell-api         # Access Laravel container
+make shell-web         # Access Next.js container
+```
+
+For more details, troubleshooting, and production deployment, see the [DOCKER_README.md](DOCKER_README.md).
+
